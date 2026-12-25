@@ -2,14 +2,14 @@ import hashlib
 
 import pytest
 
-from biomcp import catalog
-from biomcp.registry import REGISTRY_PATH
+from bioimagingmcp import catalog
+from bioimagingmcp.registry import REGISTRY_PATH
 
 
 def test_catalog_is_registry_authoritative_and_deterministic():
     result = catalog()
 
-    assert result["product"] == "BioMCP"
+    assert result["product"] == "BioImagingMCP"
     assert result["schema_version"] == "1.3"
     assert [server["name"] for server in result["servers"]] == sorted(
         server["name"] for server in result["servers"]
@@ -45,5 +45,5 @@ def test_catalog_can_filter_one_registered_server():
 
 
 def test_catalog_rejects_unknown_server():
-    with pytest.raises(ValueError, match="Unknown BioMCP server: missing"):
+    with pytest.raises(ValueError, match="Unknown BioImagingMCP server: missing"):
         catalog("missing")

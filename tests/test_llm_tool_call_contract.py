@@ -4,8 +4,8 @@ import sys
 
 import pytest
 
-from biomcp.llm import OpenAICompatibleProvider, ProviderCapabilities, ProviderConfig
-from biomcp.mcp_broker import MCPBrokerConfig, MCPToolBroker
+from bioimagingmcp.llm import OpenAICompatibleProvider, ProviderCapabilities, ProviderConfig
+from bioimagingmcp.mcp_broker import MCPBrokerConfig, MCPToolBroker
 
 
 SERVER_CODE = """

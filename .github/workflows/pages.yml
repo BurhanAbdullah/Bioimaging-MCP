@@ -1,4 +1,4 @@
-name: Deploy BioMCP website
+name: Deploy BioImagingMCP website
 
 on:
   push:
@@ -6,15 +6,15 @@ on:
     paths:
       - 'docs/**'
       - '.github/workflows/pages.yml'
-      - 'src/biomcp/registry.json'
-      - 'biomcp/registry.json'
+      - 'src/bioimagingmcp/registry.json'
+      - 'bioimagingmcp/registry.json'
   pull_request:
     branches: [main]
     paths:
       - 'docs/**'
       - '.github/workflows/pages.yml'
-      - 'src/biomcp/registry.json'
-      - 'biomcp/registry.json'
+      - 'src/bioimagingmcp/registry.json'
+      - 'bioimagingmcp/registry.json'
   workflow_dispatch:
 
 permissions:
@@ -72,7 +72,7 @@ jobs:
           css=Path('docs/assets/site.css').read_text(encoding='utf-8')
           for token in ['--surface-code:','--text-code:','--surface-table-header:','--surface-quote:']:
               if token not in css: raise SystemExit(f'missing required design token {token}')
-          for selector in ['.code,pre,.biomcp-code','table{','th,td{','th{','blockquote{']:
+          for selector in ['.code,pre,.bioimagingmcp-code','table{','th,td{','th{','blockquote{']:
               if selector not in css: raise SystemExit(f'missing audited selector {selector}')
           html='\n'.join(Path(p).read_text(encoding='utf-8') for p in Path('docs').glob('*.html'))
           if re.search(r'<[^>]+style=["\'][^"\']*(?:color|background)[^"\']*["\']', html, re.I):
@@ -94,12 +94,12 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          root=json.loads(Path('biomcp/registry.json').read_text(encoding='utf-8'))
-          packaged=json.loads(Path('src/biomcp/registry.json').read_text(encoding='utf-8'))
+          root=json.loads(Path('bioimagingmcp/registry.json').read_text(encoding='utf-8'))
+          packaged=json.loads(Path('src/bioimagingmcp/registry.json').read_text(encoding='utf-8'))
           published=json.loads(Path('docs/assets/registry.json').read_text(encoding='utf-8'))
           assert root == packaged, 'root and packaged registries must match'
           assert root == published, 'published website registry must match package registry'
-          assert root['product'] == 'BioMCP'
+          assert root['product'] == 'BioImagingMCP'
           print('registry consistency passed')
           PY
 

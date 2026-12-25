@@ -1,5 +1,5 @@
-import biomcp.cli as cli
-from biomcp.cli import main
+import bioimagingmcp.cli as cli
+from bioimagingmcp.cli import main
 
 
 def test_lifecycle_command_emits_registry_snapshot(monkeypatch, capsys):
@@ -7,7 +7,7 @@ def test_lifecycle_command_emits_registry_snapshot(monkeypatch, capsys):
         cli,
         "snapshot",
         lambda server=None: {
-            "product": "BioMCP",
+            "product": "BioImagingMCP",
             "schema_version": "1.3",
             "server_count": 1,
             "states": {"planned": 0, "experimental": 1, "validated": 0, "deprecated": 0},
@@ -25,14 +25,14 @@ def test_lifecycle_command_emits_registry_snapshot(monkeypatch, capsys):
 
 def test_lifecycle_command_rejects_unknown_server(monkeypatch):
     def fail(_):
-        raise ValueError("Unknown BioMCP server: missing")
+        raise ValueError("Unknown BioImagingMCP server: missing")
 
     monkeypatch.setattr(cli, "snapshot", fail)
 
     try:
         main(["lifecycle", "missing"])
     except SystemExit as exc:
-        assert str(exc) == "Unknown BioMCP server: missing"
+        assert str(exc) == "Unknown BioImagingMCP server: missing"
     else:
         raise AssertionError("expected SystemExit")
 

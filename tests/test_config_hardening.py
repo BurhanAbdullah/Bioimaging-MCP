@@ -2,14 +2,14 @@ import json
 
 import pytest
 
-from biomcp import config
+from bioimagingmcp import config
 
 
 def test_load_rejects_invalid_json(tmp_path, monkeypatch):
     path = tmp_path / "config.json"
     path.write_text("{invalid", encoding="utf-8")
     monkeypatch.setattr(config, "CONFIG_PATH", path)
-    with pytest.raises(RuntimeError, match="Unable to read BioMCP config"):
+    with pytest.raises(RuntimeError, match="Unable to read BioImagingMCP config"):
         config.load()
 
 
@@ -17,14 +17,14 @@ def test_load_rejects_invalid_section_shape(tmp_path, monkeypatch):
     path = tmp_path / "config.json"
     path.write_text(json.dumps({"servers": [], "clients": {}}), encoding="utf-8")
     monkeypatch.setattr(config, "CONFIG_PATH", path)
-    with pytest.raises(RuntimeError, match="Invalid BioMCP config section: servers"):
+    with pytest.raises(RuntimeError, match="Invalid BioImagingMCP config section: servers"):
         config.load()
 
 
 def test_save_rejects_invalid_section_shape(tmp_path, monkeypatch):
     path = tmp_path / "config.json"
     monkeypatch.setattr(config, "CONFIG_PATH", path)
-    with pytest.raises(RuntimeError, match="Invalid BioMCP config section: clients"):
+    with pytest.raises(RuntimeError, match="Invalid BioImagingMCP config section: clients"):
         config.save({"servers": {}, "clients": []})
     assert not path.exists()
 

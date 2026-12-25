@@ -1,7 +1,7 @@
 import json
 
-import biomcp.cli as cli
-from biomcp.cli import main
+import bioimagingmcp.cli as cli
+from bioimagingmcp.cli import main
 
 
 def test_install_plan_is_read_only_and_registry_driven(monkeypatch, capsys, tmp_path):
@@ -11,11 +11,11 @@ def test_install_plan_is_read_only_and_registry_driven(monkeypatch, capsys, tmp_
     assert main(["install", "--servers", "bioimage", "--clients", "generic,codex", "--plan"]) == 0
     result = json.loads(capsys.readouterr().out)
 
-    assert result["product"] == "BioMCP"
+    assert result["product"] == "BioImagingMCP"
     assert [server["name"] for server in result["servers"]] == ["bioimage"]
     assert result["servers"][0]["status"] == "experimental"
     assert result["servers"][0]["transport"] == "stdio"
-    assert result["servers"][0]["distribution"] == "biomcp"
+    assert result["servers"][0]["distribution"] == "bioimagingmcp"
     assert result["servers"][0]["package_extra"] == "bioimage"
     assert result["servers"][0]["missing_dependencies"] == ["missing_mod"]
     assert [client["name"] for client in result["clients"]] == ["generic", "codex"]
@@ -40,7 +40,7 @@ def test_install_plan_preserves_registry_http_configuration(monkeypatch, capsys,
         "installable": True,
         "transport": ["streamable-http"],
         "endpoint": "https://example.invalid/mcp",
-        "distribution": "biomcp",
+        "distribution": "bioimagingmcp",
         "package_extra": "bioimage",
         "command": "unused-for-http",
         "args": [],
@@ -55,7 +55,7 @@ def test_install_plan_preserves_registry_http_configuration(monkeypatch, capsys,
     assert result["servers"][0]["transport"] == "streamable-http"
     assert result["servers"][0]["endpoint"] == "https://example.invalid/mcp"
     assert result["configuration"] == {
-        "biomcp_http-fixture": {"url": "https://example.invalid/mcp"}
+        "bioimagingmcp_http-fixture": {"url": "https://example.invalid/mcp"}
     }
     assert not list(tmp_path.rglob("mcp.json"))
     assert not list(tmp_path.rglob("config.toml"))

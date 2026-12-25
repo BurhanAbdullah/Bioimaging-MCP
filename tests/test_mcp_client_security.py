@@ -4,7 +4,7 @@ import json
 from mcp import ClientSession
 from mcp.client.stdio import stdio_client
 
-from biomcp.mcp_client import _server_parameters
+from bioimagingmcp.mcp_client import _server_parameters
 
 
 ENV_PROBE_SERVER_CODE = """
@@ -19,28 +19,28 @@ mcp.run()
 
 
 def test_server_parameters_allow_only_registered_configuration(monkeypatch):
-    monkeypatch.setenv("BIOMCP_TEST_PARENT_SECRET", "must-not-cross-process-boundary")
-    monkeypatch.setenv("BIOMCP_ALLOWED_SETTING", "allowed")
+    monkeypatch.setenv("BIOIMAGINGMCP_TEST_PARENT_SECRET", "must-not-cross-process-boundary")
+    monkeypatch.setenv("BIOIMAGINGMCP_ALLOWED_SETTING", "allowed")
     monkeypatch.setattr(
-        "biomcp.mcp_client.get_server",
+        "bioimagingmcp.mcp_client.get_server",
         lambda _: {
             "installable": True,
             "command": "python",
             "args": [],
-            "config": ["BIOMCP_ALLOWED_SETTING"],
+            "config": ["BIOIMAGINGMCP_ALLOWED_SETTING"],
             "transport": ["stdio"],
         },
     )
     params = _server_parameters("fixture")
-    assert params.env["BIOMCP_ALLOWED_SETTING"] == "allowed"
-    assert "BIOMCP_TEST_PARENT_SECRET" not in params.env
+    assert params.env["BIOIMAGINGMCP_ALLOWED_SETTING"] == "allowed"
+    assert "BIOIMAGINGMCP_TEST_PARENT_SECRET" not in params.env
     assert "PATH" in params.env
 
 
 def test_mcp_stdio_child_does_not_receive_parent_secret(monkeypatch):
-    monkeypatch.setenv("BIOMCP_TEST_PARENT_SECRET", "must-not-cross-process-boundary")
+    monkeypatch.setenv("BIOIMAGINGMCP_TEST_PARENT_SECRET", "must-not-cross-process-boundary")
     monkeypatch.setattr(
-        "biomcp.mcp_client.get_server",
+        "bioimagingmcp.mcp_client.get_server",
         lambda _: {
             "installable": True,
             "command": "python",
@@ -57,7 +57,7 @@ def test_mcp_stdio_child_does_not_receive_parent_secret(monkeypatch):
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 result = await session.call_tool(
-                    "env_present", {"name": "BIOMCP_TEST_PARENT_SECRET"}
+                    "env_present", {"name": "BIOIMAGINGMCP_TEST_PARENT_SECRET"}
                 )
                 return json.loads(result.content[0].text)["present"]
 

@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from biomcp.mcp_client import (
+from bioimagingmcp.mcp_client import (
     _validate_tool_arguments,
     call_tool,
     discover_tools,
@@ -66,12 +66,12 @@ def test_live_stdio_discovery_uses_modern_mcp_protocol():
 
 
 def test_live_streamable_http_discovery_uses_modern_mcp_protocol(monkeypatch):
-    import biomcp.mcp_client as mcp_client
-    from biomcp.http import create_streamable_http_app
+    import bioimagingmcp.mcp_client as mcp_client
+    from bioimagingmcp.http import create_streamable_http_app
     from mcp.server.mcpserver import MCPServer
     import uvicorn
 
-    mcp = MCPServer("BioMCP-HTTP-Fixture")
+    mcp = MCPServer("BioImagingMCP-HTTP-Fixture")
 
     @mcp.tool()
     def sample_tool(path: str) -> dict[str, str]:
@@ -121,7 +121,7 @@ def test_live_streamable_http_discovery_uses_modern_mcp_protocol(monkeypatch):
 
 
 def test_discovery_snapshot_preserves_registry_transport_and_protocol_provenance(monkeypatch):
-    import biomcp.mcp_client as mcp_client
+    import bioimagingmcp.mcp_client as mcp_client
 
     entry = {
         "name": "sample",
@@ -173,7 +173,7 @@ def test_discovery_snapshot_preserves_registry_transport_and_protocol_provenance
 
 
 def test_deprecated_server_is_blocked_before_discovery(monkeypatch):
-    import biomcp.mcp_client as mcp_client
+    import bioimagingmcp.mcp_client as mcp_client
 
     entry = {
         "name": "retired",
@@ -191,7 +191,7 @@ def test_deprecated_server_is_blocked_before_discovery(monkeypatch):
 
 
 def test_deprecated_server_is_blocked_before_tool_call(monkeypatch):
-    import biomcp.mcp_client as mcp_client
+    import bioimagingmcp.mcp_client as mcp_client
 
     entry = {
         "name": "retired",
@@ -209,7 +209,7 @@ def test_deprecated_server_is_blocked_before_tool_call(monkeypatch):
 
 
 def test_planned_server_is_blocked_before_discovery(monkeypatch):
-    import biomcp.mcp_client as mcp_client
+    import bioimagingmcp.mcp_client as mcp_client
 
     entry = {
         "name": "planned-server",
@@ -227,7 +227,7 @@ def test_planned_server_is_blocked_before_discovery(monkeypatch):
 
 
 def test_planned_server_is_blocked_before_tool_call(monkeypatch):
-    import biomcp.mcp_client as mcp_client
+    import bioimagingmcp.mcp_client as mcp_client
 
     entry = {
         "name": "planned-server",
@@ -250,7 +250,7 @@ def test_call_tool_rejects_undeclared_tool_before_launch():
 
 
 def test_call_tool_rejects_non_installable_non_external_server_before_launch(monkeypatch):
-    import biomcp.mcp_client as mcp_client
+    import bioimagingmcp.mcp_client as mcp_client
 
     entry = {
         "name": "local-only",
@@ -267,7 +267,7 @@ def test_call_tool_rejects_non_installable_non_external_server_before_launch(mon
 
 
 def test_call_tool_executes_registered_tool_over_mcp_stdio(monkeypatch):
-    monkeypatch.setenv("BIOMCP_LLM_BASE_URL", "http://127.0.0.1:1/v1")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_BASE_URL", "http://127.0.0.1:1/v1")
     result = call_tool("llm", "list_models", {})
     assert result["is_error"] is True
     assert "content" in result
@@ -283,7 +283,7 @@ def test_json_arguments_requires_object():
 
 
 def test_discover_tools_uses_sdk_v2_client(monkeypatch):
-    import biomcp.mcp_client as mcp_client
+    import bioimagingmcp.mcp_client as mcp_client
 
     class _FakeResult:
         tools = [_Tool()]
@@ -321,7 +321,7 @@ def test_external_noninstallable_server_is_discovered_and_called_over_stdio(monk
 
     np = pytest.importorskip("numpy")
     tifffile = pytest.importorskip("tifffile")
-    import biomcp.mcp_client as mcp_client
+    import bioimagingmcp.mcp_client as mcp_client
 
     entry = {
         "name": "external-fixture",
@@ -330,18 +330,18 @@ def test_external_noninstallable_server_is_discovered_and_called_over_stdio(monk
         "status": "validated",
         "transport": ["stdio"],
         "command": sys.executable,
-        "args": ["-m", "biomcp_servers.bioimage"],
-        "config": ["BIOMCP_ALLOWED_PATHS"],
-        "tools": ["inspect_image", "intensity_summary", "threshold_image"],
+        "args": ["-m", "bioimagingmcp_servers.bioimage"],
+        "config": ["BIOIMAGINGMCP_ALLOWED_PATHS"],
+        "tools": ["inspect_image", "intensity_summary", "threshold_image", "measure_objects"],
     }
     monkeypatch.setattr(mcp_client, "get_server", lambda name: entry if name == "external-fixture" else (_ for _ in ()).throw(ValueError(name)))
     image = tmp_path / "external-uint16.tif"
     tifffile.imwrite(image, np.array([[512, 65535]], dtype=np.uint16))
-    monkeypatch.setenv("BIOMCP_ALLOWED_PATHS", str(tmp_path))
+    monkeypatch.setenv("BIOIMAGINGMCP_ALLOWED_PATHS", str(tmp_path))
 
     tools = discover_tools("external-fixture")
     assert [tool["name"] for tool in tools] == [
-        "inspect_image", "intensity_summary", "threshold_image"
+        "inspect_image", "intensity_summary", "threshold_image", "measure_objects"
     ]
     result = call_tool("external-fixture", "inspect_image", {"path": str(image)})
     assert result["is_error"] is False

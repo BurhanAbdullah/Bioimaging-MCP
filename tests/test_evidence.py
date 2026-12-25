@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from biomcp.evidence import evidence_digest
+from bioimagingmcp.evidence import evidence_digest
 
 
 def test_evidence_digest_is_order_independent():

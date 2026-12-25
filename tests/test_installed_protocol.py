@@ -55,18 +55,18 @@ def _llm_server() -> tuple[HTTPServer, str]:
     server = HTTPServer(("127.0.0.1", 0), Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    server._biomcp_thread = thread  # type: ignore[attr-defined]
+    server._bioimagingmcp_thread = thread  # type: ignore[attr-defined]
     return server, f"http://127.0.0.1:{server.server_port}/v1"
 
 
 def main() -> None:
-    assert asyncio.run(_tools("biomcp-bioimage")) == [
+    assert asyncio.run(_tools("bioimagingmcp-bioimage")) == [
         "inspect_image",
         "intensity_summary",
-        "threshold_image",
+        "threshold_image", "measure_objects"
     ]
-    assert asyncio.run(_tools("biomcp-imagej")) == ["imagej_status", "run_macro"]
-    assert asyncio.run(_tools("biomcp-llm")) == [
+    assert asyncio.run(_tools("bioimagingmcp-imagej")) == ["imagej_status", "run_macro"]
+    assert asyncio.run(_tools("bioimagingmcp-llm")) == [
         "list_models",
         "complete",
         "chat",
@@ -79,10 +79,10 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         image = Path(tmp) / "consumer.tif"
         tifffile.imwrite(image, np.array([[0, 1], [2, 3]], dtype=np.uint8))
-        image_env = {**os.environ, "BIOMCP_ALLOWED_PATHS": tmp}
+        image_env = {**os.environ, "BIOIMAGINGMCP_ALLOWED_PATHS": tmp}
         result = asyncio.run(
             _call(
-                "biomcp-bioimage",
+                "bioimagingmcp-bioimage",
                 "inspect_image",
                 {"path": str(image)},
                 env=image_env,
@@ -91,18 +91,18 @@ def main() -> None:
         assert result["shape"] == [2, 2]
         assert result["dtype"] == "uint8"
 
-    status = asyncio.run(_call("biomcp-imagej", "imagej_status", {}))
+    status = asyncio.run(_call("bioimagingmcp-imagej", "imagej_status", {}))
     assert status == {"configured": False, "executable": None}
 
     server, base_url = _llm_server()
     env = {
         **os.environ,
-        "BIOMCP_LLM_BASE_URL": base_url,
-        "BIOMCP_LLM_API_KEY": "test-key",
+        "BIOIMAGINGMCP_LLM_BASE_URL": base_url,
+        "BIOIMAGINGMCP_LLM_API_KEY": "test-key",
     }
     try:
         capabilities = asyncio.run(
-            _call("biomcp-llm", "provider_capabilities", {}, env=env)
+            _call("bioimagingmcp-llm", "provider_capabilities", {}, env=env)
         )
         assert capabilities["provider"] == "openai-compatible"
         assert capabilities["base_url"] == base_url
@@ -118,7 +118,7 @@ def main() -> None:
 
         result = asyncio.run(
             _call(
-                "biomcp-llm",
+                "bioimagingmcp-llm",
                 "complete",
                 {"prompt": "hello", "model": "test-model"},
                 env=env,
@@ -128,7 +128,7 @@ def main() -> None:
 
         result = asyncio.run(
             _call(
-                "biomcp-llm",
+                "bioimagingmcp-llm",
                 "chat",
                 {"prompt": "hello", "model": "test-model"},
                 env=env,
@@ -141,7 +141,7 @@ def main() -> None:
     finally:
         server.shutdown()
         server.server_close()
-        server._biomcp_thread.join(timeout=2)  # type: ignore[attr-defined]
+        server._bioimagingmcp_thread.join(timeout=2)  # type: ignore[attr-defined]
 
 
 if __name__ == "__main__":

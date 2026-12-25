@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from biomcp.mcp_broker import MCPBrokerConfig
+from bioimagingmcp.mcp_broker import MCPBrokerConfig
 
 
 def _config(child_env):
@@ -27,4 +27,4 @@ def test_config_rejects_case_variants_of_blocked_child_environment_keys(key):
 
 def test_config_rejects_child_environment_names_that_only_differ_by_case():
     with pytest.raises(ValueError, match="duplicate names ignoring case"):
-        _config((("BIOMCP_FIXTURE_TOKEN", "first"), ("biomcp_fixture_token", "second")))
+        _config((("BIOIMAGINGMCP_FIXTURE_TOKEN", "first"), ("bioimagingmcp_fixture_token", "second")))

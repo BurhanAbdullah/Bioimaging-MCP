@@ -1,7 +1,7 @@
 import json
 
-import biomcp.cli as cli
-from biomcp.cli import main
+import bioimagingmcp.cli as cli
+from bioimagingmcp.cli import main
 
 
 def test_tools_command_passes_selected_transport(monkeypatch, capsys):

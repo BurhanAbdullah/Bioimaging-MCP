@@ -3,13 +3,13 @@ from pathlib import Path
 
 import pytest
 
-from biomcp.cli import _write_codex
-from biomcp.registry import get_server, installable_servers, load_registry
+from bioimagingmcp.cli import _write_codex
+from bioimagingmcp.registry import get_server, installable_servers, load_registry
 
 
-def test_registry_is_biomcp():
+def test_registry_is_bioimagingmcp():
     data = load_registry()
-    assert data["product"] == "BioMCP"
+    assert data["product"] == "BioImagingMCP"
 
 
 def test_registry_has_required_families():
@@ -30,7 +30,7 @@ def test_bionuclei_is_external_not_duplicated():
 
 
 def test_registry_is_valid_json():
-    payload = json.loads(Path("biomcp/registry.json").read_text(encoding="utf-8"))
+    payload = json.loads(Path("bioimagingmcp/registry.json").read_text(encoding="utf-8"))
     assert isinstance(payload["servers"], list)
 
 
@@ -107,16 +107,16 @@ def test_planned_non_installable_entry_may_omit_transport(tmp_path):
 
 def test_codex_writer_is_idempotent(tmp_path):
     path = tmp_path / "config.toml"
-    servers = {"biomcp_bioimage": {"command": "biomcp-bioimage", "args": []}}
+    servers = {"bioimagingmcp_bioimage": {"command": "bioimagingmcp-bioimage", "args": []}}
     _write_codex(path, servers)
     _write_codex(path, servers)
     text = path.read_text(encoding="utf-8")
-    assert text.count("[mcp_servers.biomcp_bioimage]") == 1
-    assert text.count("command = \"biomcp-bioimage\"") == 1
+    assert text.count("[mcp_servers.bioimagingmcp_bioimage]") == 1
+    assert text.count("command = \"bioimagingmcp-bioimage\"") == 1
 
 
 def test_packaged_registry_matches_source_registry():
     root = Path(__file__).resolve().parents[1]
-    source = json.loads((root / "biomcp" / "registry.json").read_text(encoding="utf-8"))
-    packaged = json.loads((root / "src" / "biomcp" / "registry.json").read_text(encoding="utf-8"))
+    source = json.loads((root / "bioimagingmcp" / "registry.json").read_text(encoding="utf-8"))
+    packaged = json.loads((root / "src" / "bioimagingmcp" / "registry.json").read_text(encoding="utf-8"))
     assert packaged == source

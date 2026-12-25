@@ -6,14 +6,14 @@ Milestone 2 begins with one reusable filesystem boundary for local scientific in
 
 ## Configuration
 
-Set `BIOMCP_ALLOWED_PATHS` to one or more existing directories, separated by the platform path separator (`:` on POSIX, `;` on Windows). Paths are expanded and canonicalized before use.
+Set `BIOIMAGINGMCP_ALLOWED_PATHS` to one or more existing directories, separated by the platform path separator (`:` on POSIX, `;` on Windows). Paths are expanded and canonicalized before use.
 
-If the variable is absent, BioMCP permits inputs only beneath the current user's home directory. An explicitly empty entry, unavailable directory, or non-directory root is rejected rather than silently ignored.
+If the variable is absent, BioImagingMCP permits inputs only beneath the current user's home directory. An explicitly empty entry, unavailable directory, or non-directory root is rejected rather than silently ignored.
 
 Example (POSIX):
 
 ```sh
-export BIOMCP_ALLOWED_PATHS="$HOME/data/microscopy:/srv/approved-experiments"
+export BIOIMAGINGMCP_ALLOWED_PATHS="$HOME/data/microscopy:/srv/approved-experiments"
 ```
 
 ## Enforcement
@@ -38,7 +38,7 @@ The policy applies to BioImage and ImageJ input paths in this milestone. Other s
 
 ## Host-mediated tool approval
 
-The downstream MCP broker can mark a subset of already-allowlisted tools as requiring host approval. Configure `BIOMCP_MCP_APPROVAL_REQUIRED_TOOLS` as a JSON array of tool names; every listed tool must also appear in `BIOMCP_MCP_ALLOWED_TOOLS`. Invalid or inconsistent configuration is rejected at startup.
+The downstream MCP broker can mark a subset of already-allowlisted tools as requiring host approval. Configure `BIOIMAGINGMCP_MCP_APPROVAL_REQUIRED_TOOLS` as a JSON array of tool names; every listed tool must also appear in `BIOIMAGINGMCP_MCP_ALLOWED_TOOLS`. Invalid or inconsistent configuration is rejected at startup.
 
 When a protected tool is called, the broker requires an application-supplied `approval_callback(name, arguments)` and executes only when that callback returns `True`. If no callback is installed, or it declines the request, execution stops with `PermissionError`. The callback is the integration point for a trusted UI or orchestration layer; a model-generated boolean is not an approval mechanism.
 
@@ -47,4 +47,4 @@ This gate supplements, and does not replace, executable/tool allowlists, JSON Sc
 
 ## MCP tool argument budgets
 
-The downstream broker rejects serialized tool arguments larger than `BIOMCP_MCP_MAX_ARGUMENT_BYTES` before opening an MCP session or invoking a downstream tool. The default is 1 MiB; accepted configuration is 1 byte through 64 MiB. JSON serialization rejects non-finite numeric values. This bounds request payload size only; deployments still need OS/container CPU, memory, process-count, and network controls.
+The downstream broker rejects serialized tool arguments larger than `BIOIMAGINGMCP_MCP_MAX_ARGUMENT_BYTES` before opening an MCP session or invoking a downstream tool. The default is 1 MiB; accepted configuration is 1 byte through 64 MiB. JSON serialization rejects non-finite numeric values. This bounds request payload size only; deployments still need OS/container CPU, memory, process-count, and network controls.

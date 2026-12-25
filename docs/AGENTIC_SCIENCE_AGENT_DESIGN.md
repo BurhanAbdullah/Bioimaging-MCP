@@ -1,8 +1,8 @@
-# BioMCP Agentic Scientific Analysis: Closed-Environment Design
+# BioImagingMCP Agentic Scientific Analysis: Closed-Environment Design
 
 ## Purpose
 
-BioMCP should provide an agentic analysis layer that helps researchers discover compatible scientific applications, understand their inputs and outputs, plan reproducible workflows, execute approved MCP tools, and interpret results with traceable evidence.
+BioImagingMCP should provide an agentic analysis layer that helps researchers discover compatible scientific applications, understand their inputs and outputs, plan reproducible workflows, execute approved MCP tools, and interpret results with traceable evidence.
 
 The agent is an orchestration and analysis assistant. It does not replace validated scientific algorithms, silently alter raw data, or make unsupported biological conclusions.
 
@@ -10,7 +10,7 @@ The agent is an orchestration and analysis assistant. It does not replace valida
 
 1. **Model runtime** — local model served by Ollama or vLLM in the isolated environment; optional approved remote model endpoint only when policy permits.
 2. **Scientific knowledge index** — retrieval over versioned manuals, API documentation, protocols, model cards, standards, and curated publications.
-3. **Integration registry** — the BioMCP registry identifies available servers, tools, dependencies, formats, capabilities, lifecycle status and constraints.
+3. **Integration registry** — the BioImagingMCP registry identifies available servers, tools, dependencies, formats, capabilities, lifecycle status and constraints.
 4. **Planner** — proposes a typed workflow graph from the user's scientific objective and available artifacts.
 5. **Policy/approval gate** — checks tool allowlists, paths, data classification, resource budgets, network policy and human approval requirements.
 6. **MCP execution broker** — invokes only discovered and explicitly allowed tools, validates schemas, enforces timeouts and bounds results.
@@ -43,7 +43,7 @@ Potential source families include:
 - Publicly released microscopy and biological datasets with compatible licences.
 - Peer-reviewed papers and protocols where indexing/use is permitted.
 - Model cards, benchmark definitions and dataset documentation.
-- Internal integration notes and validated BioMCP examples.
+- Internal integration notes and validated BioImagingMCP examples.
 
 Fine-tuning may be considered only after building a lawful, quality-controlled dataset of instruction/workflow examples and evaluation sets. Keep training, validation and test sets separated by source and experiment. Record dataset manifests, licences, hashes, exclusions, transformations, model base revision, training configuration and evaluation results. Do not train on private experimental data without explicit authorization and a defined governance process.
 

@@ -1,7 +1,7 @@
-# BioMCP development plan: five milestones
+# BioImagingMCP development plan: five milestones
 
 ## Product direction
-Build BioMCP into a modular scientific-computing MCP platform inspired by PowerMCP. BioMCP remains the platform and execution boundary; BioIO provides shared scientific data contracts; specialist adapters remain independently testable. The registry is the source of truth. Planned integrations must never be presented as implemented or validated.
+Build BioImagingMCP into a modular scientific-computing MCP platform inspired by PowerMCP. BioImagingMCP remains the platform and execution boundary; BioIO provides shared scientific data contracts; specialist adapters remain independently testable. The registry is the source of truth. Planned integrations must never be presented as implemented or validated.
 
 ## Milestone 1 — Scientific foundation (current)
 **Objective:** establish BioIO's stable, dependency-light scientific artifact and provenance contracts before adding more adapters.
@@ -12,7 +12,7 @@ Scope:
 - Validate metadata and parameters as JSON-compatible values.
 - Provide serialization contracts that adapters can share.
 - Add deterministic unit tests and document the contract.
-- Preserve the existing BioMCP registry, CLI, broker, and MCP server interfaces.
+- Preserve the existing BioImagingMCP registry, CLI, broker, and MCP server interfaces.
 
 Exit criteria:
 - Core package imports on Python 3.10+ without optional scientific dependencies.
@@ -68,7 +68,7 @@ Exit criteria:
 - Workflow outputs are traceable to inputs, parameters and software versions.
 
 ## Milestone 5 — Ecosystem, certification and release
-**Objective:** make BioMCP dependable for external contributors and research teams.
+**Objective:** make BioImagingMCP dependable for external contributors and research teams.
 
 Scope:
 - Publish an adapter development kit and integration certification rules.
@@ -79,7 +79,7 @@ Scope:
 - Establish release automation and a transparent lifecycle policy.
 
 Exit criteria:
-- External contributors can build and validate an adapter without changing BioMCP core.
+- External contributors can build and validate an adapter without changing BioImagingMCP core.
 - Every advertised integration has a lifecycle state backed by executable evidence.
 - Supported Python versions and optional runtime combinations are tested.
 - Release artifacts and examples are reproducible.

@@ -3,12 +3,12 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "biomcp"
-version = "0.2.0"
-description = "Open MCP platform for biology, bioinformatics, bioimaging, and scientific AI"
+name = "bioimagingmcp"
+version = "0.3.0"
+description = "MCP servers for bioimaging, bioinformatics, computational biology and cheminformatics"
 readme = "README.md"
 requires-python = ">=3.10"
-authors = [{name = "BioMCP Contributors"}]
+authors = [{name = "BioImagingMCP Contributors"}]
 license = "MIT"
 keywords = ["mcp", "biology", "bioinformatics", "bioimaging", "imagej", "cellprofiler", "llm", "scientific-ai"]
 classifiers = ["Development Status :: 3 - Alpha", "Intended Audience :: Science/Research", "Programming Language :: Python :: 3.10", "Programming Language :: Python :: 3.11", "Programming Language :: Python :: 3.12", "Topic :: Scientific/Engineering"]
@@ -18,21 +18,37 @@ dependencies = ["mcp>=2,<3", "jsonschema>=4.20,<5"]
 bioimage = ["numpy>=1.24", "tifffile>=2023", "scikit-image>=0.22"]
 imagej = ["pyimagej>=1.7"]
 llm = []
-test = ["pytest>=8,<9", "numpy>=1.24", "tifffile>=2023", "scikit-image>=0.22", "uvicorn>=0.30,<1"]
-all = ["numpy>=1.24", "tifffile>=2023", "scikit-image>=0.22", "pyimagej>=1.7", "pytest>=8,<9"]
+sequence = ["biopython>=1.81"]
+genomics = ["pysam>=0.22; sys_platform != 'win32'"]
+structure = ["biopython>=1.81"]
+chemistry = ["rdkit>=2023.9"]
+singlecell = ["anndata>=0.10", "numpy>=1.24"]
+blastplus = []
+test = ["bioimagingmcp[bioimage,sequence,genomics,structure,chemistry,singlecell]", "pytest>=8,<9", "uvicorn>=0.30,<1"]
+all = ["bioimagingmcp[bioimage,imagej,sequence,genomics,structure,chemistry,singlecell]"]
+
+[project.urls]
+Homepage = "https://github.com/BurhanAbdullah/BioImagingMCP"
+Repository = "https://github.com/BurhanAbdullah/BioImagingMCP"
 
 [project.scripts]
-biomcp = "biomcp.cli:main"
-biomcp-registry = "biomcp.registry_cli:main"
-biomcp-bioimage = "biomcp_servers.bioimage:main"
-biomcp-imagej = "biomcp_servers.imagej:main"
-biomcp-llm = "biomcp_servers.llm:main"
+bioimagingmcp = "bioimagingmcp.cli:main"
+bioimagingmcp-registry = "bioimagingmcp.registry_cli:main"
+bioimagingmcp-bioimage = "bioimagingmcp_servers.bioimage:main"
+bioimagingmcp-imagej = "bioimagingmcp_servers.imagej:main"
+bioimagingmcp-llm = "bioimagingmcp_servers.llm:main"
+bioimagingmcp-sequence = "bioimagingmcp_servers.sequence:main"
+bioimagingmcp-genomics = "bioimagingmcp_servers.genomics:main"
+bioimagingmcp-structure = "bioimagingmcp_servers.structure:main"
+bioimagingmcp-chemistry = "bioimagingmcp_servers.chemistry:main"
+bioimagingmcp-singlecell = "bioimagingmcp_servers.singlecell:main"
+bioimagingmcp-blast = "bioimagingmcp_servers.blast:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-biomcp = ["*.json"]
+bioimagingmcp = ["*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

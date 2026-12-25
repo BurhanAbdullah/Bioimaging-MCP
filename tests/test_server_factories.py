@@ -1,6 +1,6 @@
-from biomcp_servers.bioimage import create_server as create_bioimage
-from biomcp_servers.imagej import create_server as create_imagej
-from biomcp_servers.llm import create_server as create_llm
+from bioimagingmcp_servers.bioimage import create_server as create_bioimage
+from bioimagingmcp_servers.imagej import create_server as create_imagej
+from bioimagingmcp_servers.llm import create_server as create_llm
 
 
 def test_all_installable_server_factories_initialize():
@@ -10,10 +10,10 @@ def test_all_installable_server_factories_initialize():
 
 
 def test_bioimage_rejects_invalid_element_limit(monkeypatch, tmp_path):
-    monkeypatch.setenv("BIOMCP_MAX_IMAGE_ELEMENTS", "0")
+    monkeypatch.setenv("BIOIMAGINGMCP_MAX_IMAGE_ELEMENTS", "0")
     path = tmp_path / "image.tif"
     path.write_bytes(b"not-a-real-tiff")
-    from biomcp_servers.bioimage import _load_image
+    from bioimagingmcp_servers.bioimage import _load_image
     import pytest
     with pytest.raises(ValueError, match="must be positive"):
         _load_image(path)
@@ -23,17 +23,17 @@ def test_bioimage_rejects_decoded_byte_limit(monkeypatch, tmp_path):
     import numpy as np
     import pytest
     import tifffile
-    from biomcp_servers.bioimage import _load_image
+    from bioimagingmcp_servers.bioimage import _load_image
 
     path = tmp_path / "image.tif"
     tifffile.imwrite(path, np.array([[1, 2], [3, 4]], dtype=np.uint16))
-    monkeypatch.setenv("BIOMCP_MAX_DECODED_BYTES", "7")
-    with pytest.raises(ValueError, match="BIOMCP_MAX_DECODED_BYTES"):
+    monkeypatch.setenv("BIOIMAGINGMCP_MAX_DECODED_BYTES", "7")
+    with pytest.raises(ValueError, match="BIOIMAGINGMCP_MAX_DECODED_BYTES"):
         _load_image(path)
 
 
 def test_imagej_macro_requires_configured_executable(monkeypatch, tmp_path):
-    monkeypatch.delenv("BIOMCP_IMAGEJ_EXECUTABLE", raising=False)
+    monkeypatch.delenv("BIOIMAGINGMCP_IMAGEJ_EXECUTABLE", raising=False)
     monkeypatch.delenv("IMAGEJ_EXECUTABLE", raising=False)
     path = tmp_path / "image.tif"
     macro = tmp_path / "macro.ijm"
@@ -44,7 +44,7 @@ def test_imagej_macro_requires_configured_executable(monkeypatch, tmp_path):
 
 
 def test_imagej_timeout_is_structured_and_child_env_is_allowlisted(monkeypatch, tmp_path):
-    monkeypatch.setenv("BIOMCP_LLM_API_KEY", "do-not-leak")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_API_KEY", "do-not-leak")
     monkeypatch.setenv("OPENAI_API_KEY", "do-not-leak")
     monkeypatch.setenv("IMAGEJ_SAFE_OPTION", "keep")
     monkeypatch.setenv("JAVA_TOOL_OPTIONS", "-Dunsafe=true")
@@ -56,7 +56,7 @@ def test_imagej_timeout_is_structured_and_child_env_is_allowlisted(monkeypatch, 
     macro.write_text("print('x');", encoding="utf-8")
 
     import subprocess
-    from biomcp_servers import imagej
+    from bioimagingmcp_servers import imagej
 
     seen = {}
 
@@ -72,18 +72,18 @@ def test_imagej_timeout_is_structured_and_child_env_is_allowlisted(monkeypatch, 
     assert "IMAGEJ_SAFE_OPTION" not in seen["env"]
     assert "JAVA_TOOL_OPTIONS" not in seen["env"]
     assert "LD_PRELOAD" not in seen["env"]
-    assert "BIOMCP_LLM_API_KEY" not in seen["env"]
+    assert "BIOIMAGINGMCP_LLM_API_KEY" not in seen["env"]
     assert "OPENAI_API_KEY" not in seen["env"]
 
 
 def test_llm_requires_credentials(monkeypatch):
     import pytest
-    from biomcp.llm import OpenAICompatibleProvider, ProviderConfig
+    from bioimagingmcp.llm import OpenAICompatibleProvider, ProviderConfig
 
-    monkeypatch.delenv("BIOMCP_LLM_API_KEY", raising=False)
+    monkeypatch.delenv("BIOIMAGINGMCP_LLM_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     provider = OpenAICompatibleProvider(
-        ProviderConfig("test", "https://example.org/v1", "BIOMCP_LLM_API_KEY")
+        ProviderConfig("test", "https://example.org/v1", "BIOIMAGINGMCP_LLM_API_KEY")
     )
     with pytest.raises(RuntimeError, match="API_KEY"):
         provider._headers()
@@ -91,7 +91,7 @@ def test_llm_requires_credentials(monkeypatch):
 
 def test_llm_rejects_unsafe_base_urls(monkeypatch):
     import pytest
-    from biomcp.llm import OpenAICompatibleProvider, ProviderConfig
+    from bioimagingmcp.llm import OpenAICompatibleProvider, ProviderConfig
 
     for value in ("file:///etc/passwd", "ftp://example.org/v1", "https://user:pass@example.org/v1"):
         with pytest.raises(ValueError, match=r"HTTP\(S\) URL"):
@@ -101,10 +101,10 @@ def test_llm_rejects_unsafe_base_urls(monkeypatch):
 def test_llm_http_errors_do_not_echo_provider_body(monkeypatch):
     import urllib.error
     import pytest
-    from biomcp.llm import OpenAICompatibleProvider, ProviderConfig
+    from bioimagingmcp.llm import OpenAICompatibleProvider, ProviderConfig
 
     provider = OpenAICompatibleProvider(
-        ProviderConfig("test", "https://example.org/v1", "BIOMCP_LLM_API_KEY"),
+        ProviderConfig("test", "https://example.org/v1", "BIOIMAGINGMCP_LLM_API_KEY"),
         api_key="secret",
     )
 
@@ -128,10 +128,10 @@ def test_llm_http_errors_do_not_echo_provider_body(monkeypatch):
 def test_llm_timeout_is_sanitized(monkeypatch):
     import socket
     import pytest
-    from biomcp.llm import OpenAICompatibleProvider, ProviderConfig
+    from bioimagingmcp.llm import OpenAICompatibleProvider, ProviderConfig
 
     provider = OpenAICompatibleProvider(
-        ProviderConfig("test", "https://example.org/v1", "BIOMCP_LLM_API_KEY"),
+        ProviderConfig("test", "https://example.org/v1", "BIOIMAGINGMCP_LLM_API_KEY"),
         api_key="secret",
     )
 

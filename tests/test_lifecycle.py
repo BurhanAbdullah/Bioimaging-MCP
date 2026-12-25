@@ -1,21 +1,23 @@
 import pytest
 
-from biomcp.lifecycle import snapshot
+from bioimagingmcp.lifecycle import snapshot
 
 
 def test_snapshot_preserves_registry_lifecycle_truth():
     result = snapshot()
 
-    assert result["product"] == "BioMCP"
+    assert result["product"] == "BioImagingMCP"
     assert result["schema_version"] == "1.3"
-    assert result["server_count"] == 7
+    assert result["server_count"] == 18
     assert result["states"] == {
-        "planned": 3,
-        "experimental": 3,
+        "planned": 8,
+        "experimental": 9,
         "validated": 1,
         "deprecated": 0,
     }
-    assert result["installable_servers"] == ["bioimage", "imagej", "llm"]
+    assert result["installable_servers"] == sorted(
+        ["bioimage", "imagej", "llm", "sequence", "genomics", "structure", "chemistry", "singlecell", "blastplus"]
+    )
     assert result["external_servers"] == ["bionuclei"]
 
 
@@ -26,5 +28,5 @@ def test_snapshot_can_scope_to_one_registered_server():
 
 
 def test_snapshot_rejects_unknown_server():
-    with pytest.raises(ValueError, match="Unknown BioMCP server: missing"):
+    with pytest.raises(ValueError, match="Unknown BioImagingMCP server: missing"):
         snapshot("missing")
