@@ -8,7 +8,7 @@
   <img src="docs/assets/banner.svg" alt="BioImagingMCP servers for imaging, bioinformatics, computational biology, structure and chemistry" width="100%">
 </p>
 
-BioImagingMCP is an open-source collection of [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) servers for biology. It lets AI assistants work with microscopy images, sequences, alignments, variants, protein structures, small molecules and single-cell data on your own computer.
+BioImagingMCP is an open-source collection of [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) servers for biology. It lets AI assistants work with microscopy images, sequences, alignments, variants, protein structures, small molecules, single-cell data and pipelines on your own computer.
 
 The scientific libraries do the computation. BioImagingMCP gives them one install, one registry, one command line and clear limits on what a tool may read.
 
@@ -21,7 +21,7 @@ pip install "bioimagingmcp[all] @ git+https://github.com/BurhanAbdullah/BioImagi
 bioimagingmcp install        # pick servers and MCP clients
 ```
 
-`all` leaves out nothing except BLAST+ itself, which you install separately. BioImagingMCP is not published on PyPI yet, so install from GitHub.
+`all` installs the Python libraries for the common servers. Add the `cellpose` or `napari` extra if you want those. Programs such as BLAST+, HMMER, GROMACS, PyMOL, ImageJ, QuPath, CellProfiler and Nextflow are installed separately. BioImagingMCP is not published on PyPI yet, so install from GitHub.
 
 Then restart your MCP client and ask, for example, "Summarize the variants in ~/data/sample.vcf".
 
@@ -36,49 +36,83 @@ Servers I want: <for example bioimage, sequence, chemistry, or "all">
 MCP clients to configure: <for example Claude Desktop, Claude Code, Codex>
 ```
 
+## One server with every tool
+
+Most MCP clients work best with a single entry.
+
+```bash
+bioimagingmcp install --unified --clients claude-desktop,claude-code,codex
+```
+
+This runs `bioimagingmcp serve`, which offers the tools of every server below except `llm` and `bionuclei`. Use `--servers bioimage,sequence` to offer only some of them. The server also gives clients:
+
+- the registry as the resource `bioimagingmcp://registry`
+- the prompts `image_quality_check`, `variant_review`, `sequencing_qc`, `single_cell_overview` and `structure_overview`
+- read-only and open-world hints on each tool, so a client can ask before a tool writes or runs something
+
+For HTTP, run `bioimagingmcp serve --transport streamable-http --port 8000`. It listens on your own computer only. To listen on another address, set `--host` and `BIOIMAGINGMCP_HTTP_ALLOWED_HOSTS`. There is no login, so put it behind an authenticating proxy before you expose it.
+
 ## Servers and tools
 
 ### Bioimaging
 
-| Server id | pip extra | Status | Tools |
+| Server id | Needs | Status | Tools |
 |---|---|---|---|
-| `bioimage` | `bioimage` | experimental | `inspect_image`, `intensity_summary`, `threshold_image`, `measure_objects` |
-| `imagej` | `imagej` | experimental | `imagej_status`, `run_macro` |
+| `bioimage` | `bioimage` extra | experimental | `inspect_image`, `intensity_summary`, `threshold_image`, `measure_objects`, `preview_image` |
+| `imagej` | `imagej` extra and ImageJ or Fiji | experimental | `imagej_status`, `run_macro` |
+| `cellpose` | `cellpose` extra | experimental | `cellpose_status`, `cellpose_segment` |
+| `cellprofiler` | CellProfiler | experimental | `cellprofiler_status`, `cellprofiler_run` |
+| `qupath` | QuPath | experimental | `qupath_status`, `qupath_script` |
+| `napari` | `napari` extra and a desktop | experimental | `napari_status`, `napari_open` |
 | `bionuclei` | separate package | validated | `inspect_image`, `predict_image`, `evaluate_image`, `compute_instance_metrics`, `read_provenance`, `load_result_summary` |
 
-### Bioinformatics
+### Bioinformatics and databases
 
-| Server id | pip extra | Status | Tools |
+| Server id | Needs | Status | Tools |
 |---|---|---|---|
-| `sequence` | `sequence` | experimental | `sequence_stats`, `reverse_complement`, `translate_sequence`, `pairwise_align` |
-| `genomics` | `genomics` | experimental | `alignment_stats`, `variant_summary`, `feature_summary` |
-| `blastplus` | `blastplus` | experimental | `blast_status`, `blast_search` |
+| `sequence` | `sequence` extra | experimental | `sequence_stats`, `reverse_complement`, `translate_sequence`, `pairwise_align` |
+| `genomics` | `genomics` extra | experimental | `alignment_stats`, `variant_summary`, `feature_summary` |
+| `blastplus` | BLAST+ | experimental | `blast_status`, `blast_search` |
+| `hmmer` | HMMER | experimental | `hmmer_status`, `hmmer_search` |
+| `databases` | network access | experimental | `uniprot_search`, `uniprot_entry`, `pdb_entry`, `ncbi_search`, `ncbi_summary` |
 
 ### Computational biology, structure and chemistry
 
-| Server id | pip extra | Status | Tools |
+| Server id | Needs | Status | Tools |
 |---|---|---|---|
-| `singlecell` | `singlecell` | experimental | `anndata_summary`, `obs_value_counts`, `qc_metrics` |
-| `structure` | `structure` | experimental | `structure_summary`, `chain_sequences`, `atom_distance` |
-| `chemistry` | `chemistry` | experimental | `molecule_descriptors`, `substructure_match`, `tanimoto_similarity` |
+| `singlecell` | `singlecell` extra | experimental | `anndata_summary`, `obs_value_counts`, `qc_metrics` |
+| `structure` | `structure` extra | experimental | `structure_summary`, `chain_sequences`, `atom_distance` |
+| `pymol` | PyMOL | experimental | `pymol_status`, `render_structure` |
+| `gromacs` | GROMACS | experimental | `gromacs_status`, `gromacs_check`, `gromacs_rmsd` |
+| `chemistry` | `chemistry` extra | experimental | `molecule_descriptors`, `substructure_match`, `tanimoto_similarity` |
 
-### Model runtime
+### Workflows and model runtime
 
-| Server id | pip extra | Status | Tools |
+| Server id | Needs | Status | Tools |
 |---|---|---|---|
-| `llm` | `llm` | experimental | `list_models`, `complete`, `chat`, `chat_with_tools`, `mcp_capabilities`, `mcp_call_tool` |
+| `snakemake` | `snakemake` extra | experimental | `snakemake_status`, `snakemake_run` |
+| `nextflow` | Nextflow | experimental | `nextflow_status`, `nextflow_run` |
+| `llm` | `llm` extra and a model endpoint | experimental | `list_models`, `complete`, `chat`, `chat_with_tools`, `mcp_capabilities`, `mcp_call_tool` |
 
-`experimental` means the server runs and has tests with small known-answer inputs. It has not been validated against reference datasets. Check results before you rely on them.
+## What has been tested
 
-Planned and not yet implemented: PyMOL, CellProfiler, napari, QuPath, Cellpose, GROMACS, HMMER, Nextflow / Snakemake.
+`experimental` means the server runs but has not been validated against reference datasets. Check results before you rely on them.
+
+| Level | Servers |
+|---|---|
+| Tests run the real library or program | `bioimage`, `sequence`, `genomics`, `structure`, `chemistry`, `singlecell`, `blastplus`, `hmmer`, `gromacs`, `pymol`, `qupath`, `nextflow`, `snakemake` (dry run) |
+| Tests use a stand-in, so the real software is untested | `imagej`, `llm`, `cellpose`, `cellprofiler`, `napari`, `databases` |
+
+Tests run on Linux. Windows and macOS have not been tested.
 
 ## Command line
 
 | Command | What it does |
 |---|---|
-| `bioimagingmcp install` | Wizard. Also `--servers a,b`, `--all`, `--clients claude-desktop,claude-code,codex,generic,none`, `--dry-run`, `--plan`, `--yes` |
+| `bioimagingmcp install` | Wizard. Also `--servers a,b`, `--all`, `--clients claude-desktop,claude-code,codex,generic,none`, `--unified`, `--dry-run`, `--plan`, `--yes` |
 | `bioimagingmcp list` | All servers and their status |
 | `bioimagingmcp run <id>` | Start one server over stdio |
+| `bioimagingmcp serve [--servers a,b]` | Start one server with every tool |
 | `bioimagingmcp doctor [--server <id>]` | Check commands, libraries and settings |
 | `bioimagingmcp tools <id>` | List the tools a running server exposes |
 | `bioimagingmcp call <id> <tool> --arguments '{...}'` | Call one tool from the terminal |
@@ -86,11 +120,28 @@ Planned and not yet implemented: PyMOL, CellProfiler, napari, QuPath, Cellpose, 
 
 ## Local software
 
+BioImagingMCP looks for each program on `PATH`. If it is elsewhere, save its location with `bioimagingmcp config set servers.<KEY> <path>`.
+
 | Software | Setting |
 |---|---|
-| ImageJ / Fiji | `bioimagingmcp config set servers.BIOIMAGINGMCP_IMAGEJ_EXECUTABLE /path/to/ImageJ` |
-| BLAST+ | On `PATH`, or `bioimagingmcp config set servers.BIOIMAGINGMCP_BLAST_BIN /path/to/blast/bin` |
+| ImageJ / Fiji (required) | `BIOIMAGINGMCP_IMAGEJ_EXECUTABLE` |
+| BLAST+ | `BIOIMAGINGMCP_BLAST_BIN` (a folder) |
+| HMMER | `BIOIMAGINGMCP_HMMER_HMMSEARCH`, `BIOIMAGINGMCP_HMMER_PHMMER` |
+| GROMACS | `BIOIMAGINGMCP_GROMACS_EXECUTABLE` |
+| PyMOL | `BIOIMAGINGMCP_PYMOL_EXECUTABLE` |
+| QuPath | `BIOIMAGINGMCP_QUPATH_EXECUTABLE` |
+| CellProfiler | `BIOIMAGINGMCP_CELLPROFILER_EXECUTABLE` |
+| Nextflow | `BIOIMAGINGMCP_NEXTFLOW_EXECUTABLE` |
 | pysam (SAM/BAM) | Installed by the `genomics` extra on Linux and macOS. Not available on Windows. VCF, BED and GFF work everywhere |
+
+## Opt-in features
+
+Two kinds of tool are off until you turn them on in the server's environment.
+
+| Setting | Turns on |
+|---|---|
+| `BIOIMAGINGMCP_ALLOW_CODE_EXECUTION=1` | `snakemake_run`, `nextflow_run`, `qupath_script`, `cellprofiler_run`. These run your scripts and pipelines with your user account's permissions, including in a Snakemake dry run |
+| `BIOIMAGINGMCP_ALLOW_NETWORK=1` | The database tools, which send your search terms and accessions to UniProt, RCSB PDB and NCBI. `NCBI_API_KEY` is optional |
 
 ## Safety limits
 
@@ -104,7 +155,7 @@ Tools that read files only read inside `BIOIMAGINGMCP_ALLOWED_PATHS` (default: y
 | `BIOIMAGINGMCP_MAX_RECORDS` | 1 million |
 | `BIOIMAGINGMCP_MAX_CELLS` | 1 million |
 
-The ImageJ server runs the macro you give it, and a macro can do anything your user account can do. BLAST database alias files can point to other files, so only search databases you trust.
+Tools that write results create new files and do not overwrite existing ones. The ImageJ server runs the macro you give it, and a macro can do anything your user account can do. BLAST database alias files can point to other files, so only search databases you trust.
 
 ## LLM gateway
 

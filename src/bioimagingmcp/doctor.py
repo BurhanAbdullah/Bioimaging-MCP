@@ -27,9 +27,27 @@ def _missing_dependencies(entry: dict) -> list[str]:
 
 
 def _missing_configuration(entry: dict) -> list[str]:
-    # BLAST+ is normally found on PATH; its folder setting is only an override.
-    optional = {"BIOIMAGINGMCP_BLAST_BIN"}
-    return [key for key in entry.get("config", []) if key not in optional and not os.getenv(key)]
+    # Program locations are overrides, and the opt-in switches are deliberate choices.
+    optional = ("_EXECUTABLE", "_BLAST_BIN", "_ALLOW_CODE_EXECUTION", "_ALLOW_NETWORK")
+    required = [
+        key for key in entry.get("config", [])
+        if not (entry.get("executables") or entry.get("name") == "databases") or not key.endswith(optional)
+    ]
+    return [key for key in required if not os.getenv(key)]
+
+
+def _missing_programs(entry: dict) -> list[str]:
+    """Report an external program only when none of its accepted names can be found."""
+    names = entry.get("executables", [])
+    if not names:
+        return []
+    folder = os.getenv("BIOIMAGINGMCP_BLAST_BIN") if entry.get("name") == "blastplus" else None
+    configured = [os.getenv(key) for key in entry.get("config", []) if key.endswith("_EXECUTABLE")]
+    if any(value and shutil.which(value) for value in configured):
+        return []
+    if any(shutil.which(name, path=folder) for name in names):
+        return []
+    return [str(names[0])]
 
 
 def _installed_artifact(entry: dict, command_path: str | None) -> dict[str, object]:
@@ -128,6 +146,7 @@ def diagnose(name: str | None = None) -> list[dict[str, object]]:
         command_path = shutil.which(resolve_command(command))
         missing_dependencies = _missing_dependencies(entry)
         missing_configuration = _missing_configuration(entry)
+        missing_programs = _missing_programs(entry)
         artifact = _installed_artifact(entry, command_path)
         transport_error: str | None = None
         try:
@@ -147,11 +166,13 @@ def diagnose(name: str | None = None) -> list[dict[str, object]]:
                 "command_path": command_path,
                 "missing_dependencies": missing_dependencies,
                 "missing_configuration": missing_configuration,
+                **({"missing_programs": missing_programs} if missing_programs else {}),
                 "artifact": artifact,
                 "client_config": client_config,
                 "ok": bool(artifact["ok"])
                 and not missing_dependencies
                 and not missing_configuration
+                and not missing_programs
                 and transport_error is None
                 and bool(client_config["ok"]),
             }
@@ -182,6 +203,8 @@ def run_doctor(name: str | None = None) -> int:
         config = list(result["missing_configuration"])
         if missing:
             detail += f" | dependencies: {', '.join(missing)}"
+        if result.get("missing_programs"):
+            detail += f" | program not found: {', '.join(result['missing_programs'])}"
         if config:
             detail += f" | config: {', '.join(config)}"
         print(f"{str(result['name']):18} {status:8} {detail}")

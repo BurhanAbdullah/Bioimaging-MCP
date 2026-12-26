@@ -332,7 +332,7 @@ def test_external_noninstallable_server_is_discovered_and_called_over_stdio(monk
         "command": sys.executable,
         "args": ["-m", "bioimagingmcp_servers.bioimage"],
         "config": ["BIOIMAGINGMCP_ALLOWED_PATHS"],
-        "tools": ["inspect_image", "intensity_summary", "threshold_image", "measure_objects"],
+        "tools": ["inspect_image", "intensity_summary", "threshold_image", "measure_objects", "preview_image"],
     }
     monkeypatch.setattr(mcp_client, "get_server", lambda name: entry if name == "external-fixture" else (_ for _ in ()).throw(ValueError(name)))
     image = tmp_path / "external-uint16.tif"
@@ -341,7 +341,7 @@ def test_external_noninstallable_server_is_discovered_and_called_over_stdio(monk
 
     tools = discover_tools("external-fixture")
     assert [tool["name"] for tool in tools] == [
-        "inspect_image", "intensity_summary", "threshold_image", "measure_objects"
+        "inspect_image", "intensity_summary", "threshold_image", "measure_objects", "preview_image"
     ]
     result = call_tool("external-fixture", "inspect_image", {"path": str(image)})
     assert result["is_error"] is False

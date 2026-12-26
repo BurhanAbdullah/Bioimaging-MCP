@@ -8,15 +8,15 @@ def test_snapshot_preserves_registry_lifecycle_truth():
 
     assert result["product"] == "BioImagingMCP"
     assert result["schema_version"] == "1.3"
-    assert result["server_count"] == 18
+    assert result["server_count"] == 20
     assert result["states"] == {
-        "planned": 8,
-        "experimental": 9,
+        "planned": 0,
+        "experimental": 19,
         "validated": 1,
         "deprecated": 0,
     }
     assert result["installable_servers"] == sorted(
-        ["bioimage", "imagej", "llm", "sequence", "genomics", "structure", "chemistry", "singlecell", "blastplus"]
+        ["bioimage", "imagej", "llm", "sequence", "genomics", "structure", "chemistry", "singlecell", "blastplus", "cellpose", "cellprofiler", "qupath", "napari", "hmmer", "pymol", "gromacs", "databases", "snakemake", "nextflow"]
     )
     assert result["external_servers"] == ["bionuclei"]
 

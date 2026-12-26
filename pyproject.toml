@@ -24,8 +24,18 @@ structure = ["biopython>=1.81"]
 chemistry = ["rdkit>=2023.9"]
 singlecell = ["anndata>=0.10", "numpy>=1.24"]
 blastplus = []
+cellprofiler = []
+qupath = []
+hmmer = []
+pymol = []
+gromacs = []
+databases = []
+nextflow = []
+cellpose = ["cellpose>=3", "numpy>=1.24", "tifffile>=2023"]
+napari = ["napari[all]>=0.5"]
+snakemake = ["snakemake>=8"]
 test = ["bioimagingmcp[bioimage,sequence,genomics,structure,chemistry,singlecell]", "pytest>=8,<9", "uvicorn>=0.30,<1"]
-all = ["bioimagingmcp[bioimage,imagej,sequence,genomics,structure,chemistry,singlecell]"]
+all = ["bioimagingmcp[bioimage,imagej,sequence,genomics,structure,chemistry,singlecell,snakemake]"]
 
 [project.urls]
 Homepage = "https://github.com/BurhanAbdullah/BioImagingMCP"
@@ -43,6 +53,16 @@ bioimagingmcp-structure = "bioimagingmcp_servers.structure:main"
 bioimagingmcp-chemistry = "bioimagingmcp_servers.chemistry:main"
 bioimagingmcp-singlecell = "bioimagingmcp_servers.singlecell:main"
 bioimagingmcp-blast = "bioimagingmcp_servers.blast:main"
+bioimagingmcp-cellpose = "bioimagingmcp_servers.cellpose:main"
+bioimagingmcp-cellprofiler = "bioimagingmcp_servers.cellprofiler:main"
+bioimagingmcp-qupath = "bioimagingmcp_servers.qupath:main"
+bioimagingmcp-napari = "bioimagingmcp_servers.napari:main"
+bioimagingmcp-hmmer = "bioimagingmcp_servers.hmmer:main"
+bioimagingmcp-pymol = "bioimagingmcp_servers.pymol:main"
+bioimagingmcp-gromacs = "bioimagingmcp_servers.gromacs:main"
+bioimagingmcp-databases = "bioimagingmcp_servers.databases:main"
+bioimagingmcp-snakemake = "bioimagingmcp_servers.snakemake:main"
+bioimagingmcp-nextflow = "bioimagingmcp_servers.nextflow:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

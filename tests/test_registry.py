@@ -96,13 +96,14 @@ def test_registry_rejects_http_endpoint_credentials(tmp_path):
 
 def test_planned_non_installable_entry_may_omit_transport(tmp_path):
     payload = load_registry()
-    planned = next(entry for entry in payload["servers"] if entry["name"] == "cellprofiler")
-    assert planned["installable"] is False
-    assert "transport" not in planned
+    payload["servers"].append({
+        "name": "future", "display_name": "Future", "category": "workflows", "status": "planned",
+        "installable": False, "description": "Not built yet.", "tools": [], "kind": "open-source",
+    })
     path = tmp_path / "registry.json"
     path.write_text(json.dumps(payload), encoding="utf-8")
     loaded = load_registry(path)
-    assert next(entry for entry in loaded["servers"] if entry["name"] == "cellprofiler")["status"] == "planned"
+    assert loaded["servers"][-1]["status"] == "planned"
 
 
 def test_codex_writer_is_idempotent(tmp_path):

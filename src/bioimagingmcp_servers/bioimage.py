@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Image, MCPServer
 
 from bioimagingmcp.http import create_streamable_http_app
 from bioimagingmcp.path_policy import resolve_allowed_file
@@ -152,6 +152,32 @@ def create_server() -> MCPServer:
                 for r in regions[:max_objects]
             ],
         }
+
+    @mcp.tool(structured_output=False)
+    def preview_image(path: str, max_size: int = 800) -> Image:
+        """Return a contrast-stretched PNG preview of a 2D grayscale or RGB TIFF."""
+        if not 64 <= max_size <= 2048:
+            raise ValueError("max_size must be 64..2048")
+        p = _require_path(path)
+        a = _load_image(p)
+        if not (a.ndim == 2 or (a.ndim == 3 and a.shape[-1] in (3, 4))):
+            raise ValueError("preview_image needs a 2D grayscale or RGB image")
+        import io
+
+        try:
+            import imageio.v3 as iio
+            import numpy as np
+        except ImportError as exc:
+            hint = 'pip install "bioimagingmcp[bioimage] @ git+https://github.com/BurhanAbdullah/BioImagingMCP"'
+            raise RuntimeError(f"Install with: {hint}") from exc
+
+        step = max(1, int(np.ceil(max(a.shape[:2]) / max_size)))
+        a = a[::step, ::step, ...].astype(np.float64)
+        low, high = np.percentile(a, (0.5, 99.5))
+        scaled = np.clip((a - low) / (high - low), 0, 1) if high > low else np.zeros_like(a)
+        buffer = io.BytesIO()
+        iio.imwrite(buffer, (scaled * 255).astype(np.uint8), extension=".png")
+        return Image(data=buffer.getvalue(), format="png")
 
     return mcp
 

@@ -63,7 +63,7 @@ def main() -> None:
     assert asyncio.run(_tools("bioimagingmcp-bioimage")) == [
         "inspect_image",
         "intensity_summary",
-        "threshold_image", "measure_objects"
+        "threshold_image", "measure_objects", "preview_image"
     ]
     assert asyncio.run(_tools("bioimagingmcp-imagej")) == ["imagej_status", "run_macro"]
     assert asyncio.run(_tools("bioimagingmcp-llm")) == [

@@ -37,7 +37,7 @@ async def _call_tool(module: str, name: str, arguments: dict, env: dict[str, str
 
 def test_bioimage_stdio_protocol_exposes_tools():
     names = asyncio.run(_list_tools("bioimagingmcp_servers.bioimage"))
-    assert names == ["inspect_image", "intensity_summary", "threshold_image", "measure_objects"]
+    assert names == ["inspect_image", "intensity_summary", "threshold_image", "measure_objects", "preview_image"]
 
 
 def test_bioimage_stdio_protocol_calls_tool(tmp_path):

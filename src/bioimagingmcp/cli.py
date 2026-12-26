@@ -34,7 +34,7 @@ _BASE_ENV = (
     "SYSTEMROOT", "USERPROFILE",
     "BIOIMAGINGMCP_ALLOWED_PATHS", "BIOIMAGINGMCP_MAX_INPUT_BYTES", "BIOIMAGINGMCP_MAX_DECODED_BYTES",
     "BIOIMAGINGMCP_MAX_IMAGE_ELEMENTS", "BIOIMAGINGMCP_MAX_RECORDS", "BIOIMAGINGMCP_MAX_CELLS",
-    "BIOIMAGINGMCP_MAX_ALIGNMENT_CELLS",
+    "BIOIMAGINGMCP_MAX_ALIGNMENT_CELLS", "BIOIMAGINGMCP_ALLOW_NETWORK", "BIOIMAGINGMCP_ALLOW_CODE_EXECUTION",
 )
 
 
@@ -394,7 +394,42 @@ def _pick_servers() -> list[str]:
     return names
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    from bioimagingmcp_servers import suite
+
+    try:
+        suite.select_families(args.servers)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+    suite.main(args.transport, args.servers, args.host, args.port)
+    return 0
+
+
+def _install_unified(args: argparse.Namespace) -> int:
+    """Write one client entry that runs every tool through `bioimagingmcp serve`."""
+    entry: dict[str, Any] = {"command": resolve_command("bioimagingmcp"), "args": ["serve"]}
+    if args.servers:
+        from bioimagingmcp_servers import suite
+
+        try:
+            suite.select_families(args.servers)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
+        entry["args"] += ["--servers", args.servers]
+    clients = [c.strip() for c in args.clients.split(",") if c.strip() and c.strip() != "none"]
+    targets = _client_targets(clients)
+    servers = {"bioimagingmcp": entry}
+    if args.dry_run or args.plan:
+        for client, path in targets:
+            print(json.dumps({"client": client, "path": str(path), "mcpServers": servers}, indent=2))
+        return 0
+    _configure_clients(targets, servers)
+    return 0
+
+
 def cmd_install(args: argparse.Namespace) -> int:
+    if getattr(args, "unified", False):
+        return _install_unified(args)
     interactive = not (args.all or args.servers or args.yes or args.plan or args.dry_run) and sys.stdin.isatty()
     if args.all:
         names = [entry["name"] for entry in installable_servers()]
@@ -491,6 +526,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="bioimagingmcp", description="MCP servers and adapters for scientific software")
     parser.add_argument("--version", action="version", version=f"BioImagingMCP {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("serve", help="run one MCP server that exposes every tool")
+    p.add_argument("--servers", help="comma separated server ids to include (default: all)")
+    p.add_argument("--transport", choices=["stdio", "streamable-http"], default="stdio")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8000)
+    p.set_defaults(func=cmd_serve)
     p = sub.add_parser("list", help="list registered servers, transports and lifecycle state")
     p.set_defaults(func=cmd_list)
     p = sub.add_parser("catalog", help="emit the registry-authoritative server discovery catalog")
@@ -526,6 +567,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--servers", help="comma separated server ids; default is all installable servers")
     p.add_argument("--all", action="store_true", help="select every installable server")
     p.add_argument("--clients", default="generic", help="generic, claude-desktop, claude-code, codex, or none")
+    p.add_argument("--unified", action="store_true", help="configure one server that exposes every tool")
     p.add_argument("--yes", "-y", action="store_true", help="do not prompt; select every installable server unless --servers is given")
     p.add_argument("--dry-run", action="store_true", help="show dependency and configuration changes without writing")
     p.add_argument("--plan", action="store_true", help="emit a deterministic JSON install plan without changing the system")

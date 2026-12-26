@@ -43,7 +43,7 @@ jobs:
           assert root == packaged, 'root and packaged registries differ'
           data = load_registry()
           installable = {x['name'] for x in data['servers'] if x['installable']}
-          assert installable == {'bioimage', 'imagej', 'llm', 'sequence', 'genomics', 'structure', 'chemistry', 'singlecell', 'blastplus'}
+          assert installable == {'bioimage', 'imagej', 'llm', 'sequence', 'genomics', 'structure', 'chemistry', 'singlecell', 'blastplus', 'cellpose', 'cellprofiler', 'qupath', 'napari', 'hmmer', 'pymol', 'gromacs', 'databases', 'snakemake', 'nextflow'}
           assert {'pymol', 'cellprofiler', 'blastplus'} <= {x['name'] for x in data['servers']}
           print('registry contract and consistency checks passed')
           PY
@@ -54,7 +54,9 @@ jobs:
           from bioimagingmcp_servers.imagej import create_server as imagej
           from bioimagingmcp_servers.llm import create_server as llm
           import importlib
-          for extra in ["sequence", "genomics", "structure", "chemistry", "singlecell", "blast"]:
+          for extra in ["sequence", "genomics", "structure", "chemistry", "singlecell", "blast", "suite",
+                        "cellpose", "cellprofiler", "qupath", "napari", "hmmer", "pymol", "gromacs",
+                        "databases", "snakemake", "nextflow"]:
               assert importlib.import_module(f"bioimagingmcp_servers.{extra}").create_server()
           for name, factory in [("bioimage", bioimage), ("imagej", imagej), ("llm", llm)]:
               server = factory()
@@ -137,7 +139,7 @@ jobs:
           for path in ['docs/index.html','docs/install.html','docs/servers.html','docs/clients.html','docs/architecture.html','docs/examples.html','docs/contributing.html']:
               assert Path(path).is_file(), path
           clients = Path('docs/clients.html').read_text(encoding='utf-8')
-          assert 'bioimagingmcp install --servers bioimage,llm --clients claude-code' not in clients
+          assert 'bioimagingmcp install --servers bioimage,llm --clients claude-code' in clients
           assert 'bioimagingmcp install --servers bioimage,llm --clients codex' in clients
           print('website, client documentation, registry consistency, and lifecycle checks passed')
           PY
