@@ -8,6 +8,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp_servers._common import require_file
 from bioimagingmcp_servers._external import find_program, require_program, run_program
 
@@ -15,7 +16,7 @@ _SETTING = "BIOIMAGINGMCP_GROMACS_EXECUTABLE"
 
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-GROMACS")
+    mcp = ScienceServer("BioImagingMCP-GROMACS")
 
     @mcp.tool()
     def gromacs_status() -> dict[str, Any]:

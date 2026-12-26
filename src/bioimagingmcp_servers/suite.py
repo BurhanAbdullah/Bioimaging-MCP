@@ -9,6 +9,7 @@ import json
 import os
 
 from mcp.server.mcpserver import MCPServer
+from bioimagingmcp_servers._common import ScienceServer
 from mcp.types import ToolAnnotations
 
 from bioimagingmcp.config import apply_saved_config
@@ -35,7 +36,7 @@ def select_families(selected: str | None = None) -> list[str]:
 
 
 def create_server(families: str | None = None) -> MCPServer:
-    mcp = MCPServer("BioImagingMCP", instructions=(
+    mcp = ScienceServer("BioImagingMCP", instructions=(
         "Local tools for bioimaging, bioinformatics, structural biology and chemistry. "
         "File paths are on the server's computer. Report measured values as returned."
     ))

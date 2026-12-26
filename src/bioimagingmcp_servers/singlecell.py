@@ -6,6 +6,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp_servers._common import optional, positive_env, require_file
 
 
@@ -17,7 +18,7 @@ def _open(path: str) -> Any:
 
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-SingleCell")
+    mcp = ScienceServer("BioImagingMCP-SingleCell")
 
     @mcp.tool()
     def anndata_summary(path: str) -> dict[str, Any]:

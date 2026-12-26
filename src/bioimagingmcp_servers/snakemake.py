@@ -8,11 +8,12 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp_servers._common import require_file
 from bioimagingmcp_servers._external import require_code_execution, require_directory, run_program
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-Snakemake")
+    mcp = ScienceServer("BioImagingMCP-Snakemake")
 
     @mcp.tool()
     def snakemake_status() -> dict[str, Any]:

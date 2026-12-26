@@ -7,6 +7,7 @@ from typing import Any
 from mcp import Client, StdioServerParameters
 
 from .registry import get_server
+from .transport import BASE_ENV, resolve_command
 
 
 def _parameters(server: str) -> StdioServerParameters:
@@ -24,10 +25,10 @@ def _parameters(server: str) -> StdioServerParameters:
         raise ValueError(f"Server {server} has invalid environment configuration")
     import os
     env = {"PATH": os.environ.get("PATH", "")}
-    for name in configured:
+    for name in (*BASE_ENV, *configured):
         if name in os.environ:
             env[name] = os.environ[name]
-    return StdioServerParameters(command=command, args=args, env=env)
+    return StdioServerParameters(command=resolve_command(command), args=args, env=env)
 
 
 async def _discover(server: str) -> dict[str, Any]:

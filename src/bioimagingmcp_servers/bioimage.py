@@ -8,6 +8,7 @@ from typing import Any
 from mcp.server.mcpserver import Image, MCPServer
 
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp.path_policy import resolve_allowed_file
 
 
@@ -60,7 +61,7 @@ def _load_image(path: Path):
 
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-BioImage")
+    mcp = ScienceServer("BioImagingMCP-BioImage")
 
     @mcp.tool()
     def inspect_image(path: str) -> dict[str, Any]:

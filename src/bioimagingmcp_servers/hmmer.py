@@ -8,11 +8,12 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp_servers._common import require_file
 from bioimagingmcp_servers._external import find_program, require_program, run_program
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-HMMER")
+    mcp = ScienceServer("BioImagingMCP-HMMER")
 
     @mcp.tool()
     def hmmer_status() -> dict[str, Any]:

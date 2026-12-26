@@ -6,6 +6,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp_servers._common import max_records, open_text, optional, positive_env, require_file
 
 _MAX_SEQUENCE = 1_000_000
@@ -21,7 +22,7 @@ def _clean(sequence: str) -> str:
 
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-Sequence")
+    mcp = ScienceServer("BioImagingMCP-Sequence")
 
     @mcp.tool()
     def sequence_stats(path: str, file_format: str = "fasta") -> dict[str, Any]:

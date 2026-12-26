@@ -1,33 +1,63 @@
-# BioImagingMCP
-
-[![CI](https://github.com/BurhanAbdullah/Bioimaging-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/BurhanAbdullah/Bioimaging-MCP/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="BioImagingMCP servers for imaging, bioinformatics, computational biology, structure and chemistry" width="100%">
+  <img src="docs/assets/banner.svg" alt="BioImagingMCP connects AI agents to imaging, bioinformatics, computational biology, structure and chemistry tools" width="100%">
 </p>
 
-BioImagingMCP is an open-source collection of [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) servers for biology. It lets AI assistants work with microscopy images, sequences, alignments, variants, protein structures, small molecules, single-cell data and pipelines on your own computer.
+<h1 align="center">BioImagingMCP</h1>
 
-The scientific libraries do the computation. BioImagingMCP gives them one install, one registry, one command line and clear limits on what a tool may read.
+<p align="center"><b>Ask your AI assistant about your own microscopy images, sequences, variants, structures and molecules.<br>The scientific software does the computing, on your computer.</b></p>
 
-This project was previously named BioMCP.
+<p align="center">
+  <a href="https://github.com/BurhanAbdullah/Bioimaging-MCP/actions/workflows/ci.yml"><img src="https://github.com/BurhanAbdullah/Bioimaging-MCP/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT license"></a>
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10 or newer"></a>
+  <a href="https://modelcontextprotocol.io/"><img src="https://img.shields.io/badge/protocol-MCP-8b173d.svg" alt="Model Context Protocol"></a>
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#what-you-can-ask">Examples</a> ·
+  <a href="#tools">Tools</a> ·
+  <a href="#safety">Safety</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
+
+BioImagingMCP is an open-source set of [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) servers for biology. One command gives Claude, Codex or another MCP client 49 tools built on scikit-image, Biopython, RDKit, BLAST+, GROMACS, PyMOL, Nextflow and more.
 
 ## Quick start
 
+You need Python 3.10 or newer.
+
 ```bash
+python -m venv bioimaging && . bioimaging/bin/activate    # Windows: bioimaging\Scripts\activate
 pip install "bioimagingmcp[all] @ git+https://github.com/BurhanAbdullah/Bioimaging-MCP"
-bioimagingmcp install        # pick servers and MCP clients
+bioimagingmcp install --unified --clients claude-desktop  # or claude-code, codex
 ```
 
-`all` installs the Python libraries for the common servers. Add the `cellpose` or `napari` extra if you want those. Programs such as BLAST+, HMMER, GROMACS, PyMOL, ImageJ, QuPath, CellProfiler and Nextflow are installed separately. BioImagingMCP is not published on PyPI yet, so install from GitHub.
+Restart your client and ask a question. BioImagingMCP is not on PyPI yet, so install it from GitHub.
 
-Then restart your MCP client and ask, for example, "Summarize the variants in ~/data/sample.vcf".
+<details>
+<summary><b>Configure your client by hand</b></summary>
 
-## Install with an AI agent
+Add this to your client's MCP settings. Use the full path to the command, which `which bioimagingmcp` prints (`where bioimagingmcp` on Windows).
 
-Paste this into Claude Code, Codex or another coding agent:
+```json
+{
+  "mcpServers": {
+    "bioimagingmcp": {
+      "command": "/full/path/to/bioimagingmcp",
+      "args": ["serve"],
+      "env": { "BIOIMAGINGMCP_ALLOWED_PATHS": "/path/to/your/data" }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><b>Let an AI agent install it</b></summary>
+
+Paste this into Claude Code, Codex or another coding agent.
 
 ```text
 Install and configure BioImagingMCP (https://github.com/BurhanAbdullah/Bioimaging-MCP) on this computer.
@@ -36,154 +66,151 @@ Servers I want: <for example bioimage, sequence, chemistry, or "all">
 MCP clients to configure: <for example Claude Desktop, Claude Code, Codex>
 ```
 
-## One server with every tool
+</details>
 
-Most MCP clients work best with a single entry.
+## What you can ask
+
+| You ask | Tools that answer |
+|---|---|
+| "Is this TIFF saturated? Show me what it looks like." | `intensity_summary`, `preview_image` |
+| "Count the objects in this image and give their sizes." | `measure_objects` |
+| "Summarize the variants in sample.vcf." | `variant_summary` |
+| "Check read length, GC and Q30 in reads.fastq." | `sequence_stats` |
+| "Search these proteins against my local database." | `blast_search` or `hmmer_search` |
+| "Draw model.pdb and list its chains." | `render_structure`, `chain_sequences` |
+| "Does aspirin pass the Lipinski rules?" | `molecule_descriptors` |
+| "How many cells of each type are in cells.h5ad?" | `obs_value_counts` |
+| "What is the RMSD of this trajectory?" | `gromacs_rmsd` |
+
+You can also try a tool from the terminal, without an AI client.
 
 ```bash
-bioimagingmcp install --unified --clients claude-desktop,claude-code,codex
+bioimagingmcp call chemistry molecule_descriptors --arguments '{"smiles": "CC(=O)Oc1ccccc1C(=O)O"}'
 ```
 
-This runs `bioimagingmcp serve`, which offers the tools of every server below except `llm` and `bionuclei`. Use `--servers bioimage,sequence` to offer only some of them. The server also gives clients:
+The reply includes the formula `C9H8O4`, a molecular weight of 180.16 and zero Lipinski violations.
 
-- the registry as the resource `bioimagingmcp://registry`
-- the prompts `image_quality_check`, `variant_review`, `sequencing_qc`, `single_cell_overview` and `structure_overview`
-- read-only and open-world hints on each tool, so a client can ask before a tool writes or runs something
+## How it works
 
-For HTTP, run `bioimagingmcp serve --transport streamable-http --port 8000`. It listens on your own computer only. To listen on another address, set `--host` and `BIOIMAGINGMCP_HTTP_ALLOWED_HOSTS`. There is no login, so put it behind an authenticating proxy before you expose it.
+```mermaid
+flowchart LR
+    A[AI client] <-->|MCP| B[BioImagingMCP]
+    B --> C[Python libraries<br>scikit-image, Biopython, RDKit, AnnData]
+    B --> D[Installed programs<br>BLAST+, GROMACS, PyMOL, QuPath]
+    C --> E[(Your files)]
+    D --> E
+```
 
-## Servers and tools
+The assistant picks a tool and its inputs. The library or program computes the answer. BioImagingMCP checks which files may be read and reports why a request failed.
 
-### Bioimaging
+## Tools
 
-| Server id | Needs | Status | Tools |
+Libraries come with a pip extra. Programs are installed separately, and BioImagingMCP finds them on your `PATH`.
+
+| Area | Server id | Needs | Tools |
 |---|---|---|---|
-| `bioimage` | `bioimage` extra | experimental | `inspect_image`, `intensity_summary`, `threshold_image`, `measure_objects`, `preview_image` |
-| `imagej` | `imagej` extra and ImageJ or Fiji | experimental | `imagej_status`, `run_macro` |
-| `cellpose` | `cellpose` extra | experimental | `cellpose_status`, `cellpose_segment` |
-| `cellprofiler` | CellProfiler | experimental | `cellprofiler_status`, `cellprofiler_run` |
-| `qupath` | QuPath | experimental | `qupath_status`, `qupath_script` |
-| `napari` | `napari` extra and a desktop | experimental | `napari_status`, `napari_open` |
-| `bionuclei` | separate package | validated | `inspect_image`, `predict_image`, `evaluate_image`, `compute_instance_metrics`, `read_provenance`, `load_result_summary` |
+| Imaging | `bioimage` | included in `all` | `inspect_image`, `intensity_summary`, `threshold_image`, `measure_objects`, `preview_image` |
+| | `imagej` | ImageJ or Fiji | `imagej_status`, `run_macro` |
+| | `cellpose` | `cellpose` extra | `cellpose_status`, `cellpose_segment` |
+| | `cellprofiler` | CellProfiler | `cellprofiler_status`, `cellprofiler_run` |
+| | `qupath` | QuPath | `qupath_status`, `qupath_script` |
+| | `napari` | `napari` extra, a desktop | `napari_status`, `napari_open` |
+| Bioinformatics | `sequence` | included in `all` | `sequence_stats`, `reverse_complement`, `translate_sequence`, `pairwise_align` |
+| | `genomics` | included in `all` | `alignment_stats`, `variant_summary`, `feature_summary` |
+| | `blastplus` | BLAST+ | `blast_status`, `blast_search` |
+| | `hmmer` | HMMER | `hmmer_status`, `hmmer_search` |
+| | `databases` | network opt-in | `uniprot_search`, `uniprot_entry`, `pdb_entry`, `ncbi_search`, `ncbi_summary` |
+| Single-cell | `singlecell` | included in `all` | `anndata_summary`, `obs_value_counts`, `qc_metrics` |
+| Structure | `structure` | included in `all` | `structure_summary`, `chain_sequences`, `atom_distance` |
+| | `pymol` | PyMOL | `pymol_status`, `render_structure` |
+| | `gromacs` | GROMACS | `gromacs_status`, `gromacs_check`, `gromacs_rmsd` |
+| Chemistry | `chemistry` | included in `all` | `molecule_descriptors`, `substructure_match`, `tanimoto_similarity` |
+| Workflows | `snakemake` | included in `all` | `snakemake_status`, `snakemake_run` |
+| | `nextflow` | Nextflow | `nextflow_status`, `nextflow_run` |
 
-### Bioinformatics and databases
+Two more servers run on their own, outside the combined server. `llm` connects model endpoints ([guide](docs/llm-gateway.md)). [`bionuclei`](https://github.com/BurhanAbdullah/BioNuclei-OpenLab) is a separate nuclear segmentation project.
 
-| Server id | Needs | Status | Tools |
-|---|---|---|---|
-| `sequence` | `sequence` extra | experimental | `sequence_stats`, `reverse_complement`, `translate_sequence`, `pairwise_align` |
-| `genomics` | `genomics` extra | experimental | `alignment_stats`, `variant_summary`, `feature_summary` |
-| `blastplus` | BLAST+ | experimental | `blast_status`, `blast_search` |
-| `hmmer` | HMMER | experimental | `hmmer_status`, `hmmer_search` |
-| `databases` | network access | experimental | `uniprot_search`, `uniprot_entry`, `pdb_entry`, `ncbi_search`, `ncbi_summary` |
+### How far each server is tested
 
-### Computational biology, structure and chemistry
+All servers in this repository are **experimental**. None has been validated against reference datasets, so check results before you rely on them.
 
-| Server id | Needs | Status | Tools |
-|---|---|---|---|
-| `singlecell` | `singlecell` extra | experimental | `anndata_summary`, `obs_value_counts`, `qc_metrics` |
-| `structure` | `structure` extra | experimental | `structure_summary`, `chain_sequences`, `atom_distance` |
-| `pymol` | PyMOL | experimental | `pymol_status`, `render_structure` |
-| `gromacs` | GROMACS | experimental | `gromacs_status`, `gromacs_check`, `gromacs_rmsd` |
-| `chemistry` | `chemistry` extra | experimental | `molecule_descriptors`, `substructure_match`, `tanimoto_similarity` |
-
-### Workflows and model runtime
-
-| Server id | Needs | Status | Tools |
-|---|---|---|---|
-| `snakemake` | `snakemake` extra | experimental | `snakemake_status`, `snakemake_run` |
-| `nextflow` | Nextflow | experimental | `nextflow_status`, `nextflow_run` |
-| `llm` | `llm` extra and a model endpoint | experimental | `list_models`, `complete`, `chat`, `chat_with_tools`, `mcp_capabilities`, `mcp_call_tool` |
-
-## What has been tested
-
-`experimental` means the server runs but has not been validated against reference datasets. Check results before you rely on them.
-
-| Level | Servers |
+| Tests use | Servers |
 |---|---|
-| Tests run the real library or program | `bioimage`, `sequence`, `genomics`, `structure`, `chemistry`, `singlecell`, `blastplus`, `hmmer`, `gromacs`, `pymol`, `qupath`, `nextflow`, `snakemake` (dry run) |
-| Tests use a stand-in, so the real software is untested | `imagej`, `llm`, `cellpose`, `cellprofiler`, `napari`, `databases` |
+| The real library or program | `bioimage`, `sequence`, `genomics`, `structure`, `chemistry`, `singlecell`, `blastplus`, `hmmer`, `gromacs`, `pymol`, `qupath`, `nextflow`, `snakemake` (dry run) |
+| A stand-in, so the real software is untested | `imagej`, `llm`, `cellpose`, `cellprofiler`, `napari`, `databases` |
 
-Tests run on Linux. Windows and macOS have not been tested.
+Testing so far is on Linux. Windows and macOS are untested.
 
-## Command line
+## Safety
+
+- **Files.** Tools read only inside `BIOIMAGINGMCP_ALLOWED_PATHS`, which defaults to your home folder. Point it at your data folder.
+- **Code.** `snakemake_run`, `nextflow_run`, `qupath_script` and `cellprofiler_run` stay off until you set `BIOIMAGINGMCP_ALLOW_CODE_EXECUTION=1`. They run your scripts with your account's permissions, including in a Snakemake dry run.
+- **Network.** Database tools stay off until you set `BIOIMAGINGMCP_ALLOW_NETWORK=1`. They send your search terms and accessions to UniProt, RCSB PDB and NCBI.
+- **Outputs.** Tools that save results create new files and leave existing ones alone.
+- **ImageJ and BLAST.** `run_macro` needs no opt-in, and a macro can do anything your account can do. BLAST alias files can point to other files, so search only databases you trust.
+
+Your AI client sees what the tools return, and may send it to its model provider. Think about this before you use patient or unpublished data.
+
+## Configuration
+
+Set these in the `env` block of your client settings. Program paths can also be saved with `bioimagingmcp config set servers.<KEY> <path>`.
+
+<details>
+<summary><b>Program locations and limits</b></summary>
+
+| Setting | Meaning |
+|---|---|
+| `BIOIMAGINGMCP_IMAGEJ_EXECUTABLE` | ImageJ or Fiji, required for `imagej` |
+| `BIOIMAGINGMCP_BLAST_BIN` | Folder holding the BLAST+ programs |
+| `BIOIMAGINGMCP_HMMER_HMMSEARCH`, `BIOIMAGINGMCP_HMMER_PHMMER` | HMMER programs |
+| `BIOIMAGINGMCP_GROMACS_EXECUTABLE` | GROMACS |
+| `BIOIMAGINGMCP_PYMOL_EXECUTABLE` | PyMOL |
+| `BIOIMAGINGMCP_QUPATH_EXECUTABLE` | QuPath |
+| `BIOIMAGINGMCP_CELLPROFILER_EXECUTABLE` | CellProfiler |
+| `BIOIMAGINGMCP_NEXTFLOW_EXECUTABLE` | Nextflow |
+| `NCBI_API_KEY` | Optional NCBI key |
+| `BIOIMAGINGMCP_MAX_INPUT_BYTES` | Largest input file, 512 MiB |
+| `BIOIMAGINGMCP_MAX_DECODED_BYTES` | Largest unpacked data, 512 MiB |
+| `BIOIMAGINGMCP_MAX_IMAGE_ELEMENTS` | Largest image, 100 million values |
+| `BIOIMAGINGMCP_MAX_RECORDS` | Most records read, 1 million |
+| `BIOIMAGINGMCP_MAX_CELLS` | Most single cells read, 1 million |
+
+SAM and BAM files need `pysam`, which the `genomics` extra installs on Linux and macOS. It is not available on Windows. VCF, BED and GFF work everywhere.
+
+</details>
+
+<details>
+<summary><b>The combined server, HTTP and command line</b></summary>
+
+`bioimagingmcp serve` offers every tool in one server. Add `--servers bioimage,sequence` to offer only some. It also provides the resource `bioimagingmcp://registry` and the prompts `image_quality_check`, `variant_review`, `sequencing_qc`, `single_cell_overview` and `structure_overview`.
+
+For HTTP, run `bioimagingmcp serve --transport streamable-http --port 8000`. It listens on your own computer only. To listen elsewhere, set `--host` and `BIOIMAGINGMCP_HTTP_ALLOWED_HOSTS`. There is no login, so put an authenticating proxy in front before you expose it.
 
 | Command | What it does |
 |---|---|
-| `bioimagingmcp install` | Wizard. Also `--servers a,b`, `--all`, `--clients claude-desktop,claude-code,codex,generic,none`, `--unified`, `--dry-run`, `--plan`, `--yes` |
+| `bioimagingmcp install` | Setup wizard. Options include `--unified`, `--servers`, `--all`, `--clients`, `--dry-run`, `--plan`, `--yes` |
 | `bioimagingmcp list` | All servers and their status |
-| `bioimagingmcp run <id>` | Start one server over stdio |
-| `bioimagingmcp serve [--servers a,b]` | Start one server with every tool |
-| `bioimagingmcp doctor [--server <id>]` | Check commands, libraries and settings |
-| `bioimagingmcp tools <id>` | List the tools a running server exposes |
-| `bioimagingmcp call <id> <tool> --arguments '{...}'` | Call one tool from the terminal |
-| `bioimagingmcp config show` / `config set servers.<KEY> <value>` | Saved settings |
+| `bioimagingmcp doctor` | Check libraries, programs and settings |
+| `bioimagingmcp run <id>` | Start one server |
+| `bioimagingmcp serve` | Start the combined server |
+| `bioimagingmcp tools <id>` | List a server's tools |
+| `bioimagingmcp call <id> <tool> --arguments '{...}'` | Call one tool |
+| `bioimagingmcp config show` | Show saved settings |
 
-## Local software
+</details>
 
-BioImagingMCP looks for each program on `PATH`. If it is elsewhere, save its location with `bioimagingmcp config set servers.<KEY> <path>`.
+## Troubleshooting
 
-| Software | Setting |
+| Problem | Fix |
 |---|---|
-| ImageJ / Fiji (required) | `BIOIMAGINGMCP_IMAGEJ_EXECUTABLE` |
-| BLAST+ | `BIOIMAGINGMCP_BLAST_BIN` (a folder) |
-| HMMER | `BIOIMAGINGMCP_HMMER_HMMSEARCH`, `BIOIMAGINGMCP_HMMER_PHMMER` |
-| GROMACS | `BIOIMAGINGMCP_GROMACS_EXECUTABLE` |
-| PyMOL | `BIOIMAGINGMCP_PYMOL_EXECUTABLE` |
-| QuPath | `BIOIMAGINGMCP_QUPATH_EXECUTABLE` |
-| CellProfiler | `BIOIMAGINGMCP_CELLPROFILER_EXECUTABLE` |
-| Nextflow | `BIOIMAGINGMCP_NEXTFLOW_EXECUTABLE` |
-| pysam (SAM/BAM) | Installed by the `genomics` extra on Linux and macOS. Not available on Windows. VCF, BED and GFF work everywhere |
+| The client shows no tools | Restart the client. Check that `command` is a full path |
+| "outside configured BioImagingMCP allowed roots" | Add the data folder to `BIOIMAGINGMCP_ALLOWED_PATHS` |
+| A program is reported missing | Run `bioimagingmcp doctor`, then set its path from the table above |
+| A tool says to set `ALLOW_CODE_EXECUTION` or `ALLOW_NETWORK` | Add the setting to the `env` block if you accept what it allows |
 
-## Opt-in features
+`doctor` checks every server, so ones you do not use may show as missing. For anything else, [open an issue](https://github.com/BurhanAbdullah/Bioimaging-MCP/issues).
 
-Two kinds of tool are off until you turn them on in the server's environment.
-
-| Setting | Turns on |
-|---|---|
-| `BIOIMAGINGMCP_ALLOW_CODE_EXECUTION=1` | `snakemake_run`, `nextflow_run`, `qupath_script`, `cellprofiler_run`. These run your scripts and pipelines with your user account's permissions, including in a Snakemake dry run |
-| `BIOIMAGINGMCP_ALLOW_NETWORK=1` | The database tools, which send your search terms and accessions to UniProt, RCSB PDB and NCBI. `NCBI_API_KEY` is optional |
-
-## Safety limits
-
-Tools that read files only read inside `BIOIMAGINGMCP_ALLOWED_PATHS` (default: your home folder). Set it to a narrower data folder when you can.
-
-| Variable | Default |
-|---|---|
-| `BIOIMAGINGMCP_MAX_INPUT_BYTES` | 512 MiB |
-| `BIOIMAGINGMCP_MAX_DECODED_BYTES` | 512 MiB |
-| `BIOIMAGINGMCP_MAX_IMAGE_ELEMENTS` | 100 million |
-| `BIOIMAGINGMCP_MAX_RECORDS` | 1 million |
-| `BIOIMAGINGMCP_MAX_CELLS` | 1 million |
-
-Tools that write results create new files and do not overwrite existing ones. The ImageJ server runs the macro you give it, and a macro can do anything your user account can do. BLAST database alias files can point to other files, so only search databases you trust.
-
-## LLM gateway
-
-The optional `llm` server connects OpenAI-compatible, Ollama and vLLM endpoints and can call allowlisted downstream MCP tools. See [docs/llm-gateway.md](docs/llm-gateway.md).
-
-```bash
-export BIOIMAGINGMCP_LLM_PROVIDER=openai-compatible
-export BIOIMAGINGMCP_LLM_BASE_URL=https://api.openai.com/v1
-export BIOIMAGINGMCP_LLM_API_KEY=...
-export BIOIMAGINGMCP_LLM_MODEL=...
-```
-
-## BioNuclei
-
-[BioNuclei](https://github.com/BurhanAbdullah/BioNuclei-OpenLab) is a separate project with its own MCP server for nuclear segmentation.
-
-```bash
-pip install "bionuclei[runtime] @ git+https://github.com/BurhanAbdullah/BioNuclei-OpenLab"
-bioimagingmcp discover bionuclei
-```
-
-Read its [limitations](https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/docs/LIMITATIONS.md) first.
-
-## Moving from BioMCP
-
-The package, command, modules and environment variables changed from `biomcp` / `BIOMCP_` to `bioimagingmcp` / `BIOIMAGINGMCP_`. The `bioio` package is now `bioimagingmcp.bioio`. Saved settings move from `~/.biomcp` to `~/.bioimagingmcp`. Run `pip uninstall biomcp`, install again, and remove old `biomcp_*` entries from your MCP client settings.
-
-## Development
+## Contributing
 
 ```bash
 git clone https://github.com/BurhanAbdullah/Bioimaging-MCP.git
@@ -193,8 +220,25 @@ pip install -e ".[test]"
 pytest
 ```
 
-To add a server: write `src/bioimagingmcp_servers/<name>.py` with `create_server()` and `main()`, add an extra and a script in `pyproject.toml`, add the entry to the three `registry.json` files, and add a test with a known answer.
+To add a server, write `src/bioimagingmcp_servers/<name>.py` with `create_server()` and `main()`, add an extra and a script in `pyproject.toml`, add the entry to the three `registry.json` files, and add a test with a known answer.
+
+## Citing
+
+```bibtex
+@software{abdullah_bioimagingmcp_2026,
+  author = {Abdullah, Burhan},
+  title  = {BioImagingMCP: MCP servers for bioimaging, bioinformatics and computational biology},
+  year   = {2026},
+  url    = {https://github.com/BurhanAbdullah/Bioimaging-MCP}
+}
+```
+
+Please also cite the scientific software that did your analysis.
+
+## Moving from BioMCP
+
+This project was previously named BioMCP. The package, command, modules and settings changed from `biomcp` and `BIOMCP_` to `bioimagingmcp` and `BIOIMAGINGMCP_`, and `bioio` is now `bioimagingmcp.bioio`. Run `pip uninstall biomcp`, install again, and remove old `biomcp_*` entries from your client settings. Saved settings move from `~/.biomcp` to `~/.bioimagingmcp`.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Each scientific library keeps its own licence.
+MIT. See [LICENSE](LICENSE). Each scientific library and program keeps its own license.

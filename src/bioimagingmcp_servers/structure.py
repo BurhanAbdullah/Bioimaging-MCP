@@ -6,6 +6,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp_servers._common import open_text, optional, require_file
 
 
@@ -32,7 +33,7 @@ def _find_atom(model: Any, chain: str, residue: int, atom: str) -> Any:
 
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-Structure")
+    mcp = ScienceServer("BioImagingMCP-Structure")
 
     @mcp.tool()
     def structure_summary(path: str) -> dict[str, Any]:

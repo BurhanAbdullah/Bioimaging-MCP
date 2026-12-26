@@ -10,6 +10,7 @@ from mcp.server.mcpserver import MCPServer
 
 from bioimagingmcp.config import apply_saved_config
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp.path_policy import resolve_allowed_file
 
 
@@ -71,7 +72,7 @@ def _resolve_inputs(image_path: str, macro_path: str) -> tuple[Path, Path]:
 
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-ImageJ")
+    mcp = ScienceServer("BioImagingMCP-ImageJ")
 
     @mcp.tool()
     def imagej_status() -> dict[str, Any]:

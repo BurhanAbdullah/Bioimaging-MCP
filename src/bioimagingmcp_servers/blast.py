@@ -12,6 +12,7 @@ from mcp.server.mcpserver import MCPServer
 
 from bioimagingmcp.config import apply_saved_config
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp.path_policy import allowed_roots, resolve_allowed_file
 from bioimagingmcp_servers._common import require_file
 
@@ -42,7 +43,7 @@ def _database(prefix: str) -> str:
 
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-BLAST")
+    mcp = ScienceServer("BioImagingMCP-BLAST")
 
     @mcp.tool()
     def blast_status() -> dict[str, Any]:

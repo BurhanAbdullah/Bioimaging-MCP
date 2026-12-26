@@ -11,7 +11,7 @@ from mcp import Client, StdioServerParameters
 
 from .provenance import registry_provenance
 from .registry import get_server, load_registry
-from .transport import resolve_transport_entry, resolve_command
+from .transport import BASE_ENV, resolve_transport_entry, resolve_command
 
 
 def _assert_executable_lifecycle(entry: dict[str, Any]) -> None:
@@ -43,7 +43,7 @@ def _server_parameters(server: str) -> StdioServerParameters:
     if not isinstance(configured, list) or not all(isinstance(name, str) for name in configured):
         raise ValueError(f"Server {server} has invalid environment configuration")
     env = {"PATH": os.environ.get("PATH", "")}
-    for name in configured:
+    for name in (*BASE_ENV, *configured):
         if name in os.environ:
             env[name] = os.environ[name]
     return StdioServerParameters(command=resolve_command(command), args=args, env=env)

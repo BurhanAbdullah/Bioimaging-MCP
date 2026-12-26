@@ -7,11 +7,12 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp_servers._common import max_records, open_text, optional, require_file
 
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-Genomics")
+    mcp = ScienceServer("BioImagingMCP-Genomics")
 
     @mcp.tool()
     def alignment_stats(path: str) -> dict[str, Any]:

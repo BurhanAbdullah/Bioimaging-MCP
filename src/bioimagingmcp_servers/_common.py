@@ -1,6 +1,7 @@
 """Shared input limits and optional-dependency errors for the science servers."""
 from __future__ import annotations
 
+import functools
 import gzip
 import importlib
 import io
@@ -8,7 +9,28 @@ import os
 from pathlib import Path
 from typing import Any, TextIO
 
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+
 from bioimagingmcp.path_policy import resolve_allowed_file
+
+# Errors these tools raise on purpose, with a message the caller can act on.
+_EXPECTED = (ValueError, PermissionError, FileNotFoundError, FileExistsError, RuntimeError, TimeoutError)
+
+
+class ScienceServer(MCPServer):
+    """An MCP server that tells the client why a tool refused or failed."""
+
+    def add_tool(self, fn: Any, *args: Any, **kwargs: Any) -> None:
+        @functools.wraps(fn)
+        def explained(*call_args: Any, **call_kwargs: Any) -> Any:
+            try:
+                return fn(*call_args, **call_kwargs)
+            except _EXPECTED as exc:
+                raise ToolError(str(exc)) from exc
+
+        super().add_tool(explained, *args, **kwargs)
+
 
 def positive_env(name: str, default: int) -> int:
     value = int(os.getenv(name, str(default)))

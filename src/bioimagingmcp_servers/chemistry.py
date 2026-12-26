@@ -6,6 +6,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp_servers._common import optional
 
 
@@ -20,7 +21,7 @@ def _molecule(smiles: str) -> Any:
 
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-Chemistry")
+    mcp = ScienceServer("BioImagingMCP-Chemistry")
 
     @mcp.tool()
     def molecule_descriptors(smiles: str) -> dict[str, Any]:

@@ -1,4 +1,5 @@
 """External-program servers, the combined server and database parsing."""
+import inspect
 import asyncio
 import json
 import os
@@ -30,7 +31,7 @@ PDB = "".join(
 
 
 def call(module, tool, **arguments):
-    return module.create_server()._tool_manager.get_tool(tool).fn(**arguments)
+    return inspect.unwrap(module.create_server()._tool_manager.get_tool(tool).fn)(**arguments)
 
 
 @pytest.fixture(autouse=True)

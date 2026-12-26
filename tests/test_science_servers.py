@@ -1,4 +1,5 @@
 """Known-answer tests for the science servers, called through the MCP server API."""
+import inspect
 import shutil
 import subprocess
 
@@ -10,7 +11,7 @@ from bioimagingmcp_servers import blast, bioimage, chemistry, genomics, sequence
 def call(module, tool, **arguments):
     """Invoke the registered tool function directly."""
     server = module.create_server()
-    return server._tool_manager.get_tool(tool).fn(**arguments)
+    return inspect.unwrap(server._tool_manager.get_tool(tool).fn)(**arguments)
 
 
 @pytest.fixture(autouse=True)

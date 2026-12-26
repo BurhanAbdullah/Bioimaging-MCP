@@ -9,10 +9,11 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp_servers._common import require_file
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-napari")
+    mcp = ScienceServer("BioImagingMCP-napari")
 
     @mcp.tool()
     def napari_status() -> dict[str, Any]:

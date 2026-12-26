@@ -50,6 +50,15 @@ def resolve_transport(server: str, *, client: str = "default") -> str:
     return resolve_transport_entry(get_server(server), client=client)
 
 
+# Settings every launched server receives, on top of the ones its registry entry declares.
+BASE_ENV = (
+    "SYSTEMROOT", "USERPROFILE",
+    "BIOIMAGINGMCP_ALLOWED_PATHS", "BIOIMAGINGMCP_MAX_INPUT_BYTES", "BIOIMAGINGMCP_MAX_DECODED_BYTES",
+    "BIOIMAGINGMCP_MAX_IMAGE_ELEMENTS", "BIOIMAGINGMCP_MAX_RECORDS", "BIOIMAGINGMCP_MAX_CELLS",
+    "BIOIMAGINGMCP_MAX_ALIGNMENT_CELLS", "BIOIMAGINGMCP_ALLOW_NETWORK", "BIOIMAGINGMCP_ALLOW_CODE_EXECUTION",
+)
+
+
 def resolve_command(command: str) -> str:
     """Prefer the console script next to this interpreter, so unactivated venvs work."""
     scripts = Path(sys.executable).parent

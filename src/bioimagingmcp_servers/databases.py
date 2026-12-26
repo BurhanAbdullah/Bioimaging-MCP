@@ -13,6 +13,7 @@ from mcp.server.mcpserver import MCPServer
 
 from bioimagingmcp.config import apply_saved_config
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 
 _HOSTS = ("rest.uniprot.org", "data.rcsb.org", "eutils.ncbi.nlm.nih.gov")
 _MAX_BYTES = 8 * 1024**2
@@ -72,7 +73,7 @@ def _uniprot_record(item: dict[str, Any]) -> dict[str, Any]:
 
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-Databases")
+    mcp = ScienceServer("BioImagingMCP-Databases")
 
     @mcp.tool()
     def uniprot_search(query: str, limit: int = 10) -> dict[str, Any]:

@@ -7,11 +7,12 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp_servers._common import optional, positive_env, require_file
 from bioimagingmcp_servers._external import new_output
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-Cellpose")
+    mcp = ScienceServer("BioImagingMCP-Cellpose")
 
     @mcp.tool()
     def cellpose_status() -> dict[str, Any]:

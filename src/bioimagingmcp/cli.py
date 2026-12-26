@@ -26,16 +26,10 @@ from .doctor import diagnose
 from .lifecycle import snapshot
 from .mcp_client import call_tool, discover_tools, discovery_snapshot, json_arguments
 from .registry import get_server, installable_servers, load_registry
-from .transport import resolve_command, resolve_transport_entry
+from .transport import resolve_command, resolve_transport_entry, BASE_ENV
 
 REPOSITORY = "git+https://github.com/BurhanAbdullah/Bioimaging-MCP"
 # Inherited by launched servers in addition to their registry-declared variables.
-_BASE_ENV = (
-    "SYSTEMROOT", "USERPROFILE",
-    "BIOIMAGINGMCP_ALLOWED_PATHS", "BIOIMAGINGMCP_MAX_INPUT_BYTES", "BIOIMAGINGMCP_MAX_DECODED_BYTES",
-    "BIOIMAGINGMCP_MAX_IMAGE_ELEMENTS", "BIOIMAGINGMCP_MAX_RECORDS", "BIOIMAGINGMCP_MAX_CELLS",
-    "BIOIMAGINGMCP_MAX_ALIGNMENT_CELLS", "BIOIMAGINGMCP_ALLOW_NETWORK", "BIOIMAGINGMCP_ALLOW_CODE_EXECUTION",
-)
 
 
 def _client_paths(*, platform: str | None = None, os_name: str | None = None, home: Path | None = None, path_cls=Path) -> dict[str, Path]:
@@ -487,7 +481,7 @@ def _run_environment(entry: dict[str, Any]) -> dict[str, str]:
     if not isinstance(configured, list) or not all(isinstance(name, str) for name in configured):
         raise SystemExit(f"{entry.get('name', '<unknown>')} has invalid environment configuration")
     env = {"PATH": os.environ.get("PATH", "")}
-    for name in (*_BASE_ENV, *configured):
+    for name in (*BASE_ENV, *configured):
         if name in os.environ:
             env[name] = os.environ[name]
     return env

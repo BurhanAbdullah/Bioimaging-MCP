@@ -6,6 +6,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from bioimagingmcp.http import create_streamable_http_app
+from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp_servers._common import require_file
 from bioimagingmcp_servers._external import find_program, require_code_execution, require_program, run_program
 
@@ -13,7 +14,7 @@ _SETTING = "BIOIMAGINGMCP_QUPATH_EXECUTABLE"
 
 
 def create_server() -> MCPServer:
-    mcp = MCPServer("BioImagingMCP-QuPath")
+    mcp = ScienceServer("BioImagingMCP-QuPath")
 
     @mcp.tool()
     def qupath_status() -> dict[str, Any]:
