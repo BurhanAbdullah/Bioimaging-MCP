@@ -43,7 +43,7 @@ jobs:
           assert root == packaged, 'root and packaged registries differ'
           data = load_registry()
           installable = {x['name'] for x in data['servers'] if x['installable']}
-          assert installable == {'bioimage', 'imagej', 'llm', 'sequence', 'genomics', 'structure', 'chemistry', 'singlecell', 'blastplus', 'cellpose', 'cellprofiler', 'qupath', 'napari', 'hmmer', 'pymol', 'gromacs', 'databases', 'snakemake', 'nextflow'}
+          assert installable == {'bioimage', 'imagej', 'llm', 'sequence', 'genomics', 'structure', 'chemistry', 'singlecell', 'blastplus', 'cellpose', 'cellprofiler', 'qupath', 'napari', 'hmmer', 'pymol', 'gromacs', 'databases', 'snakemake', 'nextflow', 'workspace'}
           assert {'pymol', 'cellprofiler', 'blastplus'} <= {x['name'] for x in data['servers']}
           print('registry contract and consistency checks passed')
           PY
@@ -56,7 +56,7 @@ jobs:
           import importlib
           for extra in ["sequence", "genomics", "structure", "chemistry", "singlecell", "blast", "suite",
                         "cellpose", "cellprofiler", "qupath", "napari", "hmmer", "pymol", "gromacs",
-                        "databases", "snakemake", "nextflow"]:
+                        "databases", "snakemake", "nextflow", "workspace"]:
               assert importlib.import_module(f"bioimagingmcp_servers.{extra}").create_server()
           for name, factory in [("bioimage", bioimage), ("imagej", imagej), ("llm", llm)]:
               server = factory()

@@ -6,6 +6,7 @@ configuration consume the same machine readable server metadata.
 from __future__ import annotations
 
 import argparse
+import asyncio
 import importlib.util
 import json
 import os
@@ -388,6 +389,99 @@ def _pick_servers() -> list[str]:
     return names
 
 
+def cmd_agent(args: argparse.Namespace) -> int:
+    from bioimagingmcp import agent
+
+    apply_saved_config()
+    folder = Path(args.folder).expanduser().resolve()
+    if not folder.is_dir():
+        raise SystemExit(f"Not a folder: {args.folder}")
+    # Without an explicit setting, the agent reads only the folder it was pointed at.
+    os.environ.setdefault("BIOIMAGINGMCP_ALLOWED_PATHS", str(folder))
+    groups = None
+    if args.servers:
+        from bioimagingmcp_servers import suite
+
+        try:
+            groups = suite.select_families(args.servers)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
+    try:
+        provider = agent.make_provider(args.provider, args.base_url)
+        if not agent.is_local(provider.config.base_url):
+            print(f"Note: questions, file paths and tool results go to {provider.config.base_url}", file=sys.stderr)
+        model = args.model or os.getenv("BIOIMAGINGMCP_LLM_MODEL") or agent.pick_model(provider)
+    except (RuntimeError, ValueError) as exc:
+        hint = "\nFor a free local model, install Ollama from https://ollama.com, then run: ollama pull qwen3"
+        raise SystemExit(f"{exc}{hint if args.provider == 'ollama' else ''}") from exc
+
+    def approve(name: str, arguments: dict[str, Any]) -> bool:
+        if args.yes:
+            return True
+        if not sys.stdin.isatty():
+            return False
+        return input(f"Allow {name} {json.dumps(arguments)}? [y/N] ").strip().lower() == "y"
+
+    def show(step: Any) -> None:
+        mark = "failed" if step.failed else "ok"
+        print(f"  {step.tool} {json.dumps(step.arguments)} ... {mark}", file=sys.stderr)
+
+    report = Path(args.report).expanduser().resolve() if args.report else None
+    runs: list[Any] = []
+    history: list[dict[str, Any]] = []
+
+    def ask(question: str) -> None:
+        try:
+            run = asyncio.run(agent.run_agent(
+                question, provider, model, folder=str(folder), groups=groups, approve=approve,
+                on_step=show, max_steps=args.max_steps, history=history))
+        except (RuntimeError, ValueError) as exc:
+            raise SystemExit(str(exc)) from exc
+        runs.append(run)
+        print(run.answer)
+        if report:
+            report.write_text(agent.report_markdown(runs), encoding="utf-8")
+
+    print(f"Model: {model}. Folder: {folder}", file=sys.stderr)
+    if args.question:
+        ask(" ".join(args.question))
+        return 0
+    print("Ask a question, or press Enter on an empty line to quit.", file=sys.stderr)
+    while True:
+        try:
+            question = input("> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            return 0
+        if not question:
+            return 0
+        ask(question)
+
+
+def cmd_demo(args: argparse.Namespace) -> int:
+    from bioimagingmcp.demo import write_demo
+
+    try:
+        written = write_demo(args.folder)
+    except (FileExistsError, OSError) as exc:
+        raise SystemExit(str(exc)) from exc
+    for path in written:
+        print(f"wrote {path}")
+    print(f'\nTry: bioimagingmcp agent --folder {args.folder} "What is in this folder, and how many objects are in the image?"')
+    return 0
+
+
+def cmd_skills(args: argparse.Namespace) -> int:
+    from bioimagingmcp.skills import install_skills, load_skills
+
+    if args.action == "list":
+        for skill in load_skills():
+            print(f"{skill.name:24} {skill.description}")
+        return 0
+    for path in install_skills(args.dir):
+        print(f"wrote {path}")
+    return 0
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     from bioimagingmcp_servers import suite
 
@@ -520,6 +614,24 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="bioimagingmcp", description="MCP servers and adapters for scientific software")
     parser.add_argument("--version", action="version", version=f"BioImagingMCP {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("agent", help="ask questions about your files with a free local model")
+    p.add_argument("question", nargs="*", help="omit for a chat session")
+    p.add_argument("--folder", default=".", help="folder with your data (default: current folder)")
+    p.add_argument("--provider", choices=["ollama", "openai-compatible", "vllm"], default="ollama")
+    p.add_argument("--model", help="default: the first model the endpoint lists")
+    p.add_argument("--base-url")
+    p.add_argument("--servers", help="limit the tool groups, for example bioimage,sequence")
+    p.add_argument("--report", help="write a Markdown record of every step to this file")
+    p.add_argument("--max-steps", type=int, default=12)
+    p.add_argument("--yes", action="store_true", help="approve actions that write or run code")
+    p.set_defaults(func=cmd_agent)
+    p = sub.add_parser("demo", help="write small example files to try")
+    p.add_argument("folder", nargs="?", default="bioimaging-demo")
+    p.set_defaults(func=cmd_demo)
+    p = sub.add_parser("skills", help="workflow guides for AI assistants")
+    p.add_argument("action", choices=["list", "install"])
+    p.add_argument("--dir", default="~/.claude/skills")
+    p.set_defaults(func=cmd_skills)
     p = sub.add_parser("serve", help="run one MCP server that exposes every tool")
     p.add_argument("--servers", help="comma separated server ids to include (default: all)")
     p.add_argument("--transport", choices=["stdio", "streamable-http"], default="stdio")

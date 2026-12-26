@@ -12,6 +12,7 @@ from bioimagingmcp.config import apply_saved_config
 from bioimagingmcp.http import create_streamable_http_app
 from bioimagingmcp_servers._common import ScienceServer
 from bioimagingmcp.path_policy import resolve_allowed_file
+from bioimagingmcp_servers._external import require_code_execution
 
 
 def _executable() -> str | None:
@@ -83,6 +84,7 @@ def create_server() -> MCPServer:
     @mcp.tool()
     def run_macro(image_path: str, macro_path: str, timeout_seconds: int = 120) -> dict[str, Any]:
         """Run an explicitly supplied ImageJ macro without invoking a shell."""
+        require_code_execution()
         binary = _executable()
         if not binary:
             raise RuntimeError("Set BIOIMAGINGMCP_IMAGEJ_EXECUTABLE")

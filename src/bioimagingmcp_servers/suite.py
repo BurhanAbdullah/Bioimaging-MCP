@@ -35,15 +35,20 @@ def select_families(selected: str | None = None) -> list[str]:
     return names
 
 
+def family_tools(family: str) -> list:
+    """The tools one server registers."""
+    module = importlib.import_module(f"bioimagingmcp_servers.{family}")
+    return module.create_server()._tool_manager.list_tools()
+
+
 def create_server(families: str | None = None) -> MCPServer:
     mcp = ScienceServer("BioImagingMCP", instructions=(
         "Local tools for bioimaging, bioinformatics, structural biology and chemistry. "
         "File paths are on the server's computer. Report measured values as returned."
     ))
     seen: set[str] = set()
-    for family in select_families(families):
-        module = importlib.import_module(f"bioimagingmcp_servers.{family}")
-        for tool in module.create_server()._tool_manager.list_tools():
+    for family in ("workspace", *select_families(families)):
+        for tool in family_tools(family):
             if tool.name in seen:
                 raise RuntimeError(f"Duplicate tool name: {tool.name}")
             seen.add(tool.name)
