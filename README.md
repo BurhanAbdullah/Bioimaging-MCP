@@ -15,13 +15,14 @@
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
+  <a href="#free-local-agent">Free agent</a> ·
   <a href="#what-you-can-ask">Examples</a> ·
   <a href="#tools">Tools</a> ·
   <a href="#safety">Safety</a> ·
   <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
-BioImagingMCP is an open-source set of [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) servers for biology. One command gives Claude, Codex or another MCP client 49 tools built on scikit-image, Biopython, RDKit, BLAST+, GROMACS, PyMOL, Nextflow and more.
+BioImagingMCP is an open-source set of [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) servers for biology. It is free and open source. Use the built-in agent with a model on your own computer, or give Claude, Codex or another MCP client 50 tools built on scikit-image, Biopython, RDKit, BLAST+, GROMACS, PyMOL, Nextflow and more.
 
 ## Quick start
 
@@ -68,6 +69,33 @@ MCP clients to configure: <for example Claude Desktop, Claude Code, Codex>
 
 </details>
 
+## Free local agent
+
+No account or API key is needed. Install [Ollama](https://ollama.com), then try the agent on the example files.
+
+```bash
+ollama pull qwen3
+bioimagingmcp demo
+bioimagingmcp agent --folder bioimaging-demo "What is in this folder, and how many objects are in the image?"
+```
+
+The agent looks at your folder, picks tools, runs them, reads any error and tries again, then answers. Leave out the question to chat.
+
+- **You stay in charge.** It asks before anything that writes a file or runs code. The code and network opt-ins in [Safety](#safety) still apply.
+- **Your data stays with you.** With Ollama the model runs on your computer. The agent reads only the folder you name, unless you set `BIOIMAGINGMCP_ALLOWED_PATHS`.
+- **Every step is on record.** Add `--report record.md` to save each tool call, its inputs, its result and the answer.
+
+`--provider openai-compatible` or `--provider vllm` uses another model service. Small local models choose tools less reliably than large ones, so check the record. The agent is tested with a scripted model, not yet with a real one.
+
+## Workflows
+
+Five step-by-step guides cover image quantification, variant review, sequencing quality, protein structures and single-cell data. The built-in agent picks them up by itself. To give them to Claude Code or another assistant that reads `SKILL.md` files, run:
+
+```bash
+bioimagingmcp skills install                    # to ~/.claude/skills
+bioimagingmcp skills install --dir some/folder  # or anywhere else
+```
+
 ## What you can ask
 
 | You ask | Tools that answer |
@@ -109,6 +137,7 @@ Libraries come with a pip extra. Programs are installed separately, and BioImagi
 
 | Area | Server id | Needs | Tools |
 |---|---|---|---|
+| Start here | `workspace` | included in `all` | `scan_folder` |
 | Imaging | `bioimage` | included in `all` | `inspect_image`, `intensity_summary`, `threshold_image`, `measure_objects`, `preview_image` |
 | | `imagej` | ImageJ or Fiji | `imagej_status`, `run_macro` |
 | | `cellpose` | `cellpose` extra | `cellpose_status`, `cellpose_segment` |
@@ -136,7 +165,7 @@ All servers in this repository are **experimental**. None has been validated aga
 
 | Tests use | Servers |
 |---|---|
-| The real library or program | `bioimage`, `sequence`, `genomics`, `structure`, `chemistry`, `singlecell`, `blastplus`, `hmmer`, `gromacs`, `pymol`, `qupath`, `nextflow`, `snakemake` (dry run) |
+| The real library or program | `workspace`, `bioimage`, `sequence`, `genomics`, `structure`, `chemistry`, `singlecell`, `blastplus`, `hmmer`, `gromacs`, `pymol`, `qupath`, `nextflow`, `snakemake` (dry run) |
 | A stand-in, so the real software is untested | `imagej`, `llm`, `cellpose`, `cellprofiler`, `napari`, `databases` |
 
 Testing so far is on Linux. Windows and macOS are untested.
@@ -189,6 +218,9 @@ For HTTP, run `bioimagingmcp serve --transport streamable-http --port 8000`. It 
 | Command | What it does |
 |---|---|
 | `bioimagingmcp install` | Setup wizard. Options include `--unified`, `--servers`, `--all`, `--clients`, `--dry-run`, `--plan`, `--yes` |
+| `bioimagingmcp agent` | Ask questions with a local model |
+| `bioimagingmcp demo` | Write example files |
+| `bioimagingmcp skills list` | Show the workflow guides |
 | `bioimagingmcp list` | All servers and their status |
 | `bioimagingmcp doctor` | Check libraries, programs and settings |
 | `bioimagingmcp run <id>` | Start one server |

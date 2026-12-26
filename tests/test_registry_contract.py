@@ -13,7 +13,7 @@ def test_registry_is_valid_and_has_expected_lifecycle_entries():
     assert {"bioimage", "imagej", "llm", "bionuclei", "pymol", "cellprofiler", "blastplus"} <= names
 
     installable = [entry for entry in data["servers"] if entry["installable"]]
-    assert {entry["name"] for entry in installable} == {"bioimage", "imagej", "llm", "sequence", "genomics", "structure", "chemistry", "singlecell", "blastplus", "cellpose", "cellprofiler", "qupath", "napari", "hmmer", "pymol", "gromacs", "databases", "snakemake", "nextflow"}
+    assert {entry["name"] for entry in installable} == {"workspace", "bioimage", "imagej", "llm", "sequence", "genomics", "structure", "chemistry", "singlecell", "blastplus", "cellpose", "cellprofiler", "qupath", "napari", "hmmer", "pymol", "gromacs", "databases", "snakemake", "nextflow"}
     assert all(entry["transport"] for entry in installable)
     assert all(entry["command"] for entry in installable)
 

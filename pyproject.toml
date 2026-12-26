@@ -30,6 +30,7 @@ hmmer = []
 pymol = []
 gromacs = []
 databases = []
+workspace = []
 nextflow = []
 cellpose = ["cellpose>=3", "numpy>=1.24", "tifffile>=2023"]
 napari = ["napari[all]>=0.5"]
@@ -53,6 +54,7 @@ bioimagingmcp-structure = "bioimagingmcp_servers.structure:main"
 bioimagingmcp-chemistry = "bioimagingmcp_servers.chemistry:main"
 bioimagingmcp-singlecell = "bioimagingmcp_servers.singlecell:main"
 bioimagingmcp-blast = "bioimagingmcp_servers.blast:main"
+bioimagingmcp-workspace = "bioimagingmcp_servers.workspace:main"
 bioimagingmcp-cellpose = "bioimagingmcp_servers.cellpose:main"
 bioimagingmcp-cellprofiler = "bioimagingmcp_servers.cellprofiler:main"
 bioimagingmcp-qupath = "bioimagingmcp_servers.qupath:main"
@@ -69,6 +71,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 bioimagingmcp = ["*.json"]
+"bioimagingmcp.skills" = ["*/SKILL.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

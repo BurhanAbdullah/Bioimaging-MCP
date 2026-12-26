@@ -10,4 +10,5 @@ Follow these steps in order. Do not edit other MCP servers in the user's client 
 6. For one client entry with every tool, run `bioimagingmcp install --unified --clients <clients> --dry-run`, then run it without `--dry-run`, and skip to step 8. Otherwise preview: `bioimagingmcp install --servers <ids> --clients <clients> --plan`.
 7. Apply: run the same command with `--yes` in place of `--plan`. Server ids come from `bioimagingmcp list`. Clients are `claude-desktop`, `claude-code`, `codex`, `generic`.
 8. Run `bioimagingmcp doctor` and report anything still missing. Servers the user did not select may show as missing.
-9. Tell the user to restart their MCP client.
+9. If the user has no MCP client, offer the free local agent: install Ollama with their approval, run `ollama pull qwen3`, then `bioimagingmcp demo` and `bioimagingmcp agent --folder bioimaging-demo`.
+10. Tell the user to restart their MCP client.
