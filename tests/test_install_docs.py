@@ -11,6 +11,6 @@ def test_install_commands_point_to_this_repository():
     for path in files:
         for line in path.read_text(encoding="utf-8").splitlines():
             for found in re.findall(r"pip install ['\"]?bioimagingmcp[^<`]*", line):
-                if "git+https://github.com/BurhanAbdullah/BioImagingMCP" not in found and "does not install this one" not in line:
+                if "git+https://github.com/BurhanAbdullah/Bioimaging-MCP" not in found and "does not install this one" not in line:
                     wrong.append((path.name, found[:80]))
     assert not wrong, wrong

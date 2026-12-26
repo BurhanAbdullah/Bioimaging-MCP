@@ -1,6 +1,6 @@
 # BioImagingMCP
 
-[![CI](https://github.com/BurhanAbdullah/BioImagingMCP/actions/workflows/ci.yml/badge.svg)](https://github.com/BurhanAbdullah/BioImagingMCP/actions/workflows/ci.yml)
+[![CI](https://github.com/BurhanAbdullah/Bioimaging-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/BurhanAbdullah/Bioimaging-MCP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 
@@ -17,7 +17,7 @@ This project was previously named BioMCP.
 ## Quick start
 
 ```bash
-pip install "bioimagingmcp[all] @ git+https://github.com/BurhanAbdullah/BioImagingMCP"
+pip install "bioimagingmcp[all] @ git+https://github.com/BurhanAbdullah/Bioimaging-MCP"
 bioimagingmcp install        # pick servers and MCP clients
 ```
 
@@ -30,8 +30,8 @@ Then restart your MCP client and ask, for example, "Summarize the variants in ~/
 Paste this into Claude Code, Codex or another coding agent:
 
 ```text
-Install and configure BioImagingMCP (https://github.com/BurhanAbdullah/BioImagingMCP) on this computer.
-Follow https://raw.githubusercontent.com/BurhanAbdullah/BioImagingMCP/main/llms-install.md
+Install and configure BioImagingMCP (https://github.com/BurhanAbdullah/Bioimaging-MCP) on this computer.
+Follow https://raw.githubusercontent.com/BurhanAbdullah/Bioimaging-MCP/main/llms-install.md
 Servers I want: <for example bioimage, sequence, chemistry, or "all">
 MCP clients to configure: <for example Claude Desktop, Claude Code, Codex>
 ```
@@ -186,8 +186,8 @@ The package, command, modules and environment variables changed from `biomcp` / 
 ## Development
 
 ```bash
-git clone https://github.com/BurhanAbdullah/BioImagingMCP.git
-cd BioImagingMCP
+git clone https://github.com/BurhanAbdullah/Bioimaging-MCP.git
+cd Bioimaging-MCP
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[test]"
 pytest

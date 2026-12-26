@@ -1,7 +1,7 @@
 # BioImagingMCP Architecture Audit and PowerMCP-Informed Design
 
 **Audit date:** 2026-12-16  
-**Repositories inspected:** [PowerMCP](https://github.com/Power-Agent/PowerMCP) and [BioImagingMCP](https://github.com/BurhanAbdullah/BioImagingMCP)  
+**Repositories inspected:** [PowerMCP](https://github.com/Power-Agent/PowerMCP) and [BioImagingMCP](https://github.com/BurhanAbdullah/Bioimaging-MCP)  
 **BioImagingMCP base commit:** `45191b8453fb026342f7004b403bcef5348b3d91`  
 **Scope:** Repository trees, package metadata, core registries, runtime/runner, transports, server factories, MCP broker, selected server integrations, test suites and CI workflows.
 

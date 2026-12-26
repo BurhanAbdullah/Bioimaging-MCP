@@ -38,8 +38,8 @@ test = ["bioimagingmcp[bioimage,sequence,genomics,structure,chemistry,singlecell
 all = ["bioimagingmcp[bioimage,imagej,sequence,genomics,structure,chemistry,singlecell,snakemake]"]
 
 [project.urls]
-Homepage = "https://github.com/BurhanAbdullah/BioImagingMCP"
-Repository = "https://github.com/BurhanAbdullah/BioImagingMCP"
+Homepage = "https://github.com/BurhanAbdullah/Bioimaging-MCP"
+Repository = "https://github.com/BurhanAbdullah/Bioimaging-MCP"
 
 [project.scripts]
 bioimagingmcp = "bioimagingmcp.cli:main"

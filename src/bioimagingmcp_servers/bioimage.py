@@ -26,7 +26,7 @@ def _load_image(path: Path):
         import numpy as np
         import tifffile
     except ImportError as exc:
-        raise RuntimeError('Install with: pip install "bioimagingmcp[bioimage] @ git+https://github.com/BurhanAbdullah/BioImagingMCP"') from exc
+        raise RuntimeError('Install with: pip install "bioimagingmcp[bioimage] @ git+https://github.com/BurhanAbdullah/Bioimaging-MCP"') from exc
 
     max_elements = int(os.getenv("BIOIMAGINGMCP_MAX_IMAGE_ELEMENTS", str(100_000_000)))
     if max_elements <= 0:
@@ -107,7 +107,7 @@ def create_server() -> MCPServer:
         try:
             from skimage.filters import threshold_otsu
         except ImportError as exc:
-            raise RuntimeError('Install with: pip install "bioimagingmcp[bioimage] @ git+https://github.com/BurhanAbdullah/BioImagingMCP"') from exc
+            raise RuntimeError('Install with: pip install "bioimagingmcp[bioimage] @ git+https://github.com/BurhanAbdullah/Bioimaging-MCP"') from exc
         import numpy as np
 
         t = float(threshold_otsu(a))
@@ -132,7 +132,7 @@ def create_server() -> MCPServer:
             from skimage.filters import threshold_otsu
             from skimage.measure import label, regionprops
         except ImportError as exc:
-            raise RuntimeError('Install with: pip install "bioimagingmcp[bioimage] @ git+https://github.com/BurhanAbdullah/BioImagingMCP"') from exc
+            raise RuntimeError('Install with: pip install "bioimagingmcp[bioimage] @ git+https://github.com/BurhanAbdullah/Bioimaging-MCP"') from exc
 
         threshold = float(threshold_otsu(a))
         regions = [r for r in regionprops(label(a > threshold), intensity_image=a) if r.area >= min_area]
@@ -168,7 +168,7 @@ def create_server() -> MCPServer:
             import imageio.v3 as iio
             import numpy as np
         except ImportError as exc:
-            hint = 'pip install "bioimagingmcp[bioimage] @ git+https://github.com/BurhanAbdullah/BioImagingMCP"'
+            hint = 'pip install "bioimagingmcp[bioimage] @ git+https://github.com/BurhanAbdullah/Bioimaging-MCP"'
             raise RuntimeError(f"Install with: {hint}") from exc
 
         step = max(1, int(np.ceil(max(a.shape[:2]) / max_size)))

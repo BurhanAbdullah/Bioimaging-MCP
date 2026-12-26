@@ -28,7 +28,7 @@ from .mcp_client import call_tool, discover_tools, discovery_snapshot, json_argu
 from .registry import get_server, installable_servers, load_registry
 from .transport import resolve_command, resolve_transport_entry
 
-REPOSITORY = "git+https://github.com/BurhanAbdullah/BioImagingMCP"
+REPOSITORY = "git+https://github.com/BurhanAbdullah/Bioimaging-MCP"
 # Inherited by launched servers in addition to their registry-declared variables.
 _BASE_ENV = (
     "SYSTEMROOT", "USERPROFILE",

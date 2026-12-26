@@ -62,5 +62,5 @@ def optional(module: str, extra: str) -> Any:
     try:
         return importlib.import_module(module)
     except ImportError as exc:
-        hint = f'pip install "bioimagingmcp[{extra}] @ git+https://github.com/BurhanAbdullah/BioImagingMCP"'
+        hint = f'pip install "bioimagingmcp[{extra}] @ git+https://github.com/BurhanAbdullah/Bioimaging-MCP"'
         raise RuntimeError(f"Install with: {hint}") from exc
