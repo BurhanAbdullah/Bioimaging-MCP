@@ -138,3 +138,21 @@ def test_skills_name_only_real_tools_and_install_once(tmp_path):
         assert set(re.findall(r"`([a-z]+(?:_[a-z]+)+)`", skill.body)) <= tools, skill.name
     assert len(install_skills(tmp_path)) == 5
     assert install_skills(tmp_path) == []
+
+
+def test_agent_asks_before_going_online(demo, monkeypatch):
+    monkeypatch.setenv("BIOIMAGINGMCP_ALLOW_NETWORK", "1")
+    asked = []
+    model = Script([call("load_tools", {"group": "databases"})],
+                   [call("uniprot_search", {"query": "secret sample name"})], "ok")
+    result = run(model, demo, approve=lambda name, _: asked.append(name) or False)
+    assert asked == ["uniprot_search"] and "did not approve" in result.steps[1].result
+
+
+def test_imagej_macros_need_the_code_opt_in(demo, monkeypatch):
+    monkeypatch.delenv("BIOIMAGINGMCP_ALLOW_CODE_EXECUTION", raising=False)
+    model = Script([call("load_tools", {"group": "imagej"})],
+                   [call("run_macro", {"image_path": "nuclei.tif", "macro_path": "x.ijm"})], "ok")
+    monkeypatch.setenv("BIOIMAGINGMCP_IMAGEJ_EXECUTABLE", "/bin/true")
+    result = run(model, demo, approve=lambda *_: True)
+    assert result.steps[1].failed and "ALLOW_CODE_EXECUTION" in result.steps[1].result

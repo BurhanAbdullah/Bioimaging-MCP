@@ -81,7 +81,7 @@ bioimagingmcp agent --folder bioimaging-demo "What is in this folder, and how ma
 
 The agent looks at your folder, picks tools, runs them, reads any error and tries again, then answers. Leave out the question to chat.
 
-- **You stay in charge.** It asks before anything that writes a file or runs code. The code and network opt-ins in [Safety](#safety) still apply.
+- **You stay in charge.** It asks before anything that writes a file, runs code or goes online. The code and network opt-ins in [Safety](#safety) still apply.
 - **Your data stays with you.** With Ollama the model runs on your computer. The agent reads only the folder you name, unless you set `BIOIMAGINGMCP_ALLOWED_PATHS`.
 - **Every step is on record.** Add `--report record.md` to save each tool call, its inputs, its result and the answer.
 
@@ -95,6 +95,29 @@ Five step-by-step guides cover image quantification, variant review, sequencing 
 bioimagingmcp skills install                    # to ~/.claude/skills
 bioimagingmcp skills install --dir some/folder  # or anywhere else
 ```
+
+## Use it over REST with mcpo
+
+[mcpo](https://github.com/open-webui/mcpo) turns the server into an OpenAPI service, so Open WebUI and other HTTP clients can call the tools.
+
+```bash
+pip install mcpo    # best in its own virtual environment
+mcpo --port 8000 --api-key "choose-a-long-key" --strict-auth --config mcpo.json
+```
+
+```json
+{
+  "mcpServers": {
+    "bioimaging": {
+      "command": "/full/path/to/bioimagingmcp",
+      "args": ["serve"],
+      "env": { "BIOIMAGINGMCP_ALLOWED_PATHS": "/path/to/your/data" }
+    }
+  }
+}
+```
+
+The interactive API page is at `http://127.0.0.1:8000/bioimaging/docs`. Keep `--api-key` and `--strict-auth`. mcpo allows requests from any web origin by default, so without a key a web page open in your browser could call your tools. mcpo reports a refused or failed tool as HTTP 500 with the reason in the body.
 
 ## What you can ask
 
@@ -173,10 +196,10 @@ Testing so far is on Linux. Windows and macOS are untested.
 ## Safety
 
 - **Files.** Tools read only inside `BIOIMAGINGMCP_ALLOWED_PATHS`, which defaults to your home folder. Point it at your data folder.
-- **Code.** `snakemake_run`, `nextflow_run`, `qupath_script` and `cellprofiler_run` stay off until you set `BIOIMAGINGMCP_ALLOW_CODE_EXECUTION=1`. They run your scripts with your account's permissions, including in a Snakemake dry run.
+- **Code.** `run_macro`, `snakemake_run`, `nextflow_run`, `qupath_script` and `cellprofiler_run` stay off until you set `BIOIMAGINGMCP_ALLOW_CODE_EXECUTION=1`. They run your scripts with your account's permissions, including in a Snakemake dry run.
 - **Network.** Database tools stay off until you set `BIOIMAGINGMCP_ALLOW_NETWORK=1`. They send your search terms and accessions to UniProt, RCSB PDB and NCBI.
 - **Outputs.** Tools that save results create new files and leave existing ones alone.
-- **ImageJ and BLAST.** `run_macro` needs no opt-in, and a macro can do anything your account can do. BLAST alias files can point to other files, so search only databases you trust.
+- **BLAST.** BLAST alias files can point to other files, so search only databases you trust.
 
 Your AI client sees what the tools return, and may send it to its model provider. Think about this before you use patient or unpublished data.
 

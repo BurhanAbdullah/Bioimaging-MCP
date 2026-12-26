@@ -110,6 +110,13 @@ def _schema(name: str, description: str, parameters: dict[str, Any]) -> dict[str
     return {"type": "function", "function": {"name": name, "description": description, "parameters": parameters}}
 
 
+def _needs_approval(tool: Any) -> bool:
+    """Ask before anything that writes, runs code or sends data out. A file the model
+    reads could contain instructions, so going online is never automatic."""
+    hints = tool.annotations
+    return hints is None or not hints.read_only_hint or bool(hints.open_world_hint)
+
+
 def _text_of(result: Any) -> str:
     parts = []
     for block in result.content:
@@ -208,8 +215,7 @@ async def _loop(
                             outcome = f"Loaded: {', '.join(members[group])}"
                         else:
                             outcome, failed = f"Unknown group: {group}", True
-                    elif not (catalog[name].annotations and catalog[name].annotations.read_only_hint) \
-                            and not approve(name, arguments):
+                    elif _needs_approval(catalog[name]) and not approve(name, arguments):
                         outcome, failed = "The user did not approve this action. Do not retry it.", True
                     else:
                         result = await client.call_tool(name, arguments)
