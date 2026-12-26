@@ -1,7 +1,7 @@
 import pytest
 
-from biomcp.llm_limits import LLMContextLimits
-from biomcp_servers.llm import _BoundedProvider
+from bioimagingmcp.llm_limits import LLMContextLimits
+from bioimagingmcp_servers.llm import _BoundedProvider
 
 
 class _Provider:

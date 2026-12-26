@@ -1,9 +1,9 @@
-# BioMCP 3D/4D validation gate and Studio 2.0 sequencing
+# BioImagingMCP 3D/4D validation gate and Studio 2.0 sequencing
 
 This pull request establishes the evidence-first implementation plan before adding new 3D/4D claims or beginning the BioNuclei Studio 2.0 migration.
 
 ## Repository audit snapshot
-- BioMCP has BioIO artifact/provenance contracts, a registry, MCP client and broker, an LLM gateway, and a basic TIFF bioimage server.
+- BioImagingMCP has BioIO artifact/provenance contracts, a registry, MCP client and broker, an LLM gateway, and a basic TIFF bioimage server.
 - The current bioimage adapter exposes 2D-oriented inspection, intensity summary and Otsu threshold operations.
 - The repository currently has no dedicated 3D/4D volume or temporal analysis adapter suite; the existing test tree includes a live registry contract test but no dedicated validated 3D/4D test matrix.
 - The roadmap describes broader microscopy interoperability, but roadmap text is not implementation or validation evidence.
@@ -21,10 +21,10 @@ This pull request establishes the evidence-first implementation plan before addi
 
 ## BioNuclei product integration
 Keep the products distinct:
-- BioMCP stays a standalone scientific interoperability product with its own imaging tool entry point.
+- BioImagingMCP stays a standalone scientific interoperability product with its own imaging tool entry point.
 - BioNuclei Studio 1.x stays available and unchanged as the stable manual workspace.
 - Studio 2.0 will be a separate optional experience launched from the BioNuclei main website, not a replacement for 1.x.
-- Studio 2.0 embeds the BioMCP client/orchestration backend and adds local Copilot/agentic workflows; no duplicated scientific engines.
+- Studio 2.0 embeds the BioImagingMCP client/orchestration backend and adds local Copilot/agentic workflows; no duplicated scientific engines.
 
 ## Required release gates
 - No capability may be labelled validated without real reference data, documented protocol, baseline comparison and reproducible CI evidence.

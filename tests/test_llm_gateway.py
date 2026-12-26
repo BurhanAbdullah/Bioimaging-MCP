@@ -2,7 +2,7 @@ import urllib.error
 
 import pytest
 
-from biomcp.llm import OpenAICompatibleProvider, ProviderConfig, ProviderCapabilities, builtin_providers
+from bioimagingmcp.llm import OpenAICompatibleProvider, ProviderConfig, ProviderCapabilities, builtin_providers
 
 
 def test_builtin_provider_profiles_do_not_store_credentials():
@@ -85,7 +85,7 @@ def test_chat_request_is_openai_compatible(monkeypatch):
         retries=2,
     )
     assert result["id"] == "chat-1"
-    assert result["_biomcp"]["usage"] == {"input_tokens": 3, "output_tokens": 2, "total_tokens": 5}
+    assert result["_bioimagingmcp"]["usage"] == {"input_tokens": 3, "output_tokens": 2, "total_tokens": 5}
     assert seen["path"] == "chat/completions"
     assert seen["payload"]["messages"][0]["content"] == "hello"
     assert seen["kwargs"]["retries"] == 2
@@ -105,7 +105,7 @@ def test_complete_normalizes_responses_usage(monkeypatch):
     monkeypatch.setattr(provider, "request", fake_request)
     result = provider.complete(model="m", input="hello", retries=0)
     assert result["id"] == "resp-1"
-    assert result["_biomcp"]["usage"] == {"input_tokens": 11, "output_tokens": 6, "total_tokens": 17}
+    assert result["_bioimagingmcp"]["usage"] == {"input_tokens": 11, "output_tokens": 6, "total_tokens": 17}
 
 
 def test_usage_metadata_normalizes_chat_and_responses_field_names():
@@ -131,13 +131,13 @@ def test_usage_metadata_normalizes_chat_and_responses_field_names():
     }
 
 
-def test_normalized_response_preserves_provider_payload_and_adds_biomcp_metadata():
+def test_normalized_response_preserves_provider_payload_and_adds_bioimagingmcp_metadata():
     response = {"id": "chat-1", "usage": {"prompt_tokens": 3, "completion_tokens": 2, "total_tokens": 5}}
     normalized = OpenAICompatibleProvider.normalize_response(response)
     assert normalized["id"] == "chat-1"
     assert normalized["usage"] == response["usage"]
-    assert normalized["_biomcp"]["usage"] == {"input_tokens": 3, "output_tokens": 2, "total_tokens": 5}
-    assert "_biomcp" not in response
+    assert normalized["_bioimagingmcp"]["usage"] == {"input_tokens": 3, "output_tokens": 2, "total_tokens": 5}
+    assert "_bioimagingmcp" not in response
 
 
 def test_invalid_usage_metadata_is_rejected():
@@ -152,12 +152,12 @@ def test_stream_normalizes_final_usage_event():
     }
     normalized = OpenAICompatibleProvider.normalize_stream_event(event)
     assert normalized["usage"] == event["usage"]
-    assert normalized["_biomcp"]["usage"] == {
+    assert normalized["_bioimagingmcp"]["usage"] == {
         "input_tokens": 8,
         "output_tokens": 4,
         "total_tokens": 12,
     }
-    assert "_biomcp" not in event
+    assert "_bioimagingmcp" not in event
 
 
 class _FakeResponse:
@@ -213,7 +213,7 @@ def test_stream_includes_normalized_usage_on_usage_event():
     events = list(provider.stream("chat/completions", {"model": "m", "messages": []}, retries=0))
     assert events[0] == {"delta": "A"}
     assert events[1]["usage"] == {"prompt_tokens": 5, "completion_tokens": 2, "total_tokens": 7}
-    assert events[1]["_biomcp"]["usage"] == {"input_tokens": 5, "output_tokens": 2, "total_tokens": 7}
+    assert events[1]["_bioimagingmcp"]["usage"] == {"input_tokens": 5, "output_tokens": 2, "total_tokens": 7}
 
 
 def test_response_size_limit_applies_to_streams():
@@ -232,8 +232,8 @@ def test_provider_rejects_non_http_endpoints():
 
 
 def test_provider_environment_supports_local_runtime(monkeypatch):
-    monkeypatch.setenv("BIOMCP_LLM_BASE_URL", "http://127.0.0.1:11434/v1")
-    monkeypatch.setenv("BIOMCP_LLM_MODEL", "local-model")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_BASE_URL", "http://127.0.0.1:11434/v1")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_MODEL", "local-model")
     provider = OpenAICompatibleProvider.from_environment("ollama")
     assert provider.config.name == "ollama"
     assert provider.config.base_url == "http://127.0.0.1:11434/v1"
@@ -241,19 +241,19 @@ def test_provider_environment_supports_local_runtime(monkeypatch):
 
 
 def test_provider_environment_rejects_embedded_credentials(monkeypatch):
-    monkeypatch.setenv("BIOMCP_LLM_BASE_URL", "https://user:secret@example.com/v1")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_BASE_URL", "https://user:secret@example.com/v1")
     with pytest.raises(ValueError, match="without embedded credentials"):
         OpenAICompatibleProvider.from_environment()
 
 
 def test_provider_environment_configures_bounded_retries(monkeypatch):
-    monkeypatch.setenv("BIOMCP_LLM_MAX_RETRIES", "3")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_MAX_RETRIES", "3")
     provider = OpenAICompatibleProvider.from_environment()
     assert provider.max_retries == 3
 
 
 def test_provider_rejects_invalid_retry_configuration(monkeypatch):
-    monkeypatch.setenv("BIOMCP_LLM_MAX_RETRIES", "4")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_MAX_RETRIES", "4")
     with pytest.raises(ValueError, match="max_retries must be 0..3"):
         OpenAICompatibleProvider.from_environment()
 
@@ -271,7 +271,7 @@ def test_retry_backoff_is_bounded_exponential(monkeypatch):
         retry_backoff_seconds=2.0,
     )
     delays = []
-    monkeypatch.setattr("biomcp.llm.time.sleep", delays.append)
+    monkeypatch.setattr("bioimagingmcp.llm.time.sleep", delays.append)
     provider._retry_delay(0)
     provider._retry_delay(1)
     provider._retry_delay(2)
@@ -280,13 +280,13 @@ def test_retry_backoff_is_bounded_exponential(monkeypatch):
 
 
 def test_retry_backoff_environment_is_bounded(monkeypatch):
-    monkeypatch.setenv("BIOMCP_LLM_RETRY_BACKOFF_SECONDS", "1.5")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_RETRY_BACKOFF_SECONDS", "1.5")
     provider = OpenAICompatibleProvider.from_environment()
     assert provider.retry_backoff_seconds == 1.5
 
 
 def test_invalid_retry_backoff_configuration_is_rejected(monkeypatch):
-    monkeypatch.setenv("BIOMCP_LLM_RETRY_BACKOFF_SECONDS", "30.1")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_RETRY_BACKOFF_SECONDS", "30.1")
     with pytest.raises(ValueError, match="retry_backoff_seconds must be 0..30"):
         OpenAICompatibleProvider.from_environment()
 
@@ -305,7 +305,7 @@ def test_retry_after_hint_is_honored_and_bounded(monkeypatch):
     assert provider._retry_after_seconds(_http_error(429, "invalid")) is None
     assert provider._retry_after_seconds(_http_error(429, "-1")) is None
     delays = []
-    monkeypatch.setattr("biomcp.llm.time.sleep", delays.append)
+    monkeypatch.setattr("bioimagingmcp.llm.time.sleep", delays.append)
     provider._retry_delay(0, retry_after_seconds=7.0)
     assert delays == [7.0]
 
@@ -329,7 +329,7 @@ def test_retry_after_is_used_by_http_retry(monkeypatch):
             calls.append(("sleep", seconds))
 
     provider._opener = Opener()
-    monkeypatch.setattr("biomcp.llm.time.sleep", _Sleep())
+    monkeypatch.setattr("bioimagingmcp.llm.time.sleep", _Sleep())
     assert provider.request("models") == {"id": "ok"}
     assert calls == [1, ("sleep", 3.0), 1]
 

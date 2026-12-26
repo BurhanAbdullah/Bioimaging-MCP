@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "biomcp_bionuclei": {
-      "command": "bionuclei-mcp",
-      "args": []
-    }
-  }
-}

@@ -1,6 +1,6 @@
 import pytest
 
-import biomcp.mcp_client as mcp_client
+import bioimagingmcp.mcp_client as mcp_client
 
 
 def test_stdio_client_rejects_server_without_stdio_transport(monkeypatch):

@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from biomcp.llm import chat_with_mcp_tools
+from bioimagingmcp.llm import chat_with_mcp_tools
 
 
 class _Provider:
@@ -80,7 +80,7 @@ def test_llm_tool_call_executes_only_through_broker_and_continues():
             "structured_content": {"value": "hello"},
         }),
     }
-    assert result["_biomcp"]["mcp_tool_calls"] == [{"id": "call-1", "name": "echo"}]
+    assert result["_bioimagingmcp"]["mcp_tool_calls"] == [{"id": "call-1", "name": "echo"}]
 
 
 def test_llm_tool_call_rejects_unadvertised_tool_before_execution():

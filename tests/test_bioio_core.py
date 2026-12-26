@@ -7,7 +7,7 @@ import pickle
 
 import pytest
 
-from bioio import ExecutionProvenance, ScientificArtifact, sha256_file
+from bioimagingmcp.bioio import ExecutionProvenance, ScientificArtifact, sha256_file
 
 
 def test_sha256_file_streams_and_returns_size(tmp_path):

@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from biomcp.llm_limits import LLMContextLimits, limits_from_environment, validate_context, validate_input
+from bioimagingmcp.llm_limits import LLMContextLimits, limits_from_environment, validate_context, validate_input
 
 
 def test_context_limits_accept_normal_conversation():
@@ -56,14 +56,14 @@ def test_input_limits_reject_non_serializable_payload():
 
 
 def test_context_limits_environment_is_bounded(monkeypatch):
-    monkeypatch.setenv("BIOMCP_LLM_MAX_CONTEXT_MESSAGES", "12")
-    monkeypatch.setenv("BIOMCP_LLM_MAX_CONTEXT_BYTES", "4096")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_MAX_CONTEXT_MESSAGES", "12")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_MAX_CONTEXT_BYTES", "4096")
     limits = limits_from_environment(os.environ)
     assert limits == LLMContextLimits(max_messages=12, max_context_bytes=4096)
 
 
 def test_context_limits_environment_rejects_invalid_values(monkeypatch):
-    monkeypatch.setenv("BIOMCP_LLM_MAX_CONTEXT_MESSAGES", "zero")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_MAX_CONTEXT_MESSAGES", "zero")
     with pytest.raises(ValueError, match="must be integers"):
         limits_from_environment(os.environ)
 

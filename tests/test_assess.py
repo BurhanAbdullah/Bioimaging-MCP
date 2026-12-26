@@ -3,7 +3,7 @@ from argparse import Namespace
 
 import pytest
 
-from biomcp import assess, cli
+from bioimagingmcp import assess, cli
 
 
 def test_assess_blocks_before_live_validation_when_doctor_fails(monkeypatch):
@@ -126,7 +126,7 @@ def test_cmd_assess_all_uses_installable_registry_servers(monkeypatch, capsys):
 def test_cmd_assess_all_rejects_empty_installable_fleet(monkeypatch):
     monkeypatch.setattr(cli, "installable_servers", lambda: [])
 
-    with pytest.raises(SystemExit, match="No installable BioMCP servers available"):
+    with pytest.raises(SystemExit, match="No installable BioImagingMCP servers available"):
         cli.cmd_assess(Namespace(all=True, server=None))
 
 

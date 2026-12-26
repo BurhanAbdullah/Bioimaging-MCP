@@ -36,8 +36,8 @@ async def _call_tool(module: str, name: str, arguments: dict, env: dict[str, str
 
 
 def test_bioimage_stdio_protocol_exposes_tools():
-    names = asyncio.run(_list_tools("biomcp_servers.bioimage"))
-    assert names == ["inspect_image", "intensity_summary", "threshold_image"]
+    names = asyncio.run(_list_tools("bioimagingmcp_servers.bioimage"))
+    assert names == ["inspect_image", "intensity_summary", "threshold_image", "measure_objects", "preview_image"]
 
 
 def test_bioimage_stdio_protocol_calls_tool(tmp_path):
@@ -47,38 +47,38 @@ def test_bioimage_stdio_protocol_calls_tool(tmp_path):
     image = tmp_path / "protocol.tif"
     tifffile.imwrite(image, np.array([[0, 1], [2, 3]], dtype=np.uint8))
     result = asyncio.run(
-        _call_tool("biomcp_servers.bioimage", "inspect_image", {"path": str(image)}, env={**os.environ, "BIOMCP_ALLOWED_PATHS": str(tmp_path)})
+        _call_tool("bioimagingmcp_servers.bioimage", "inspect_image", {"path": str(image)}, env={**os.environ, "BIOIMAGINGMCP_ALLOWED_PATHS": str(tmp_path)})
     )
     assert result["shape"] == [2, 2]
     assert result["dtype"] == "uint8"
 
 
 def test_imagej_stdio_protocol_exposes_tools():
-    names = asyncio.run(_list_tools("biomcp_servers.imagej"))
+    names = asyncio.run(_list_tools("bioimagingmcp_servers.imagej"))
     assert names == ["imagej_status", "run_macro"]
 
 
 def test_imagej_stdio_protocol_calls_status_tool():
     result = asyncio.run(
-        _call_tool("biomcp_servers.imagej", "imagej_status", {})
+        _call_tool("bioimagingmcp_servers.imagej", "imagej_status", {})
     )
     assert result == {"configured": False, "executable": None}
 
 
 def test_llm_stdio_protocol_exposes_tools():
-    names = asyncio.run(_list_tools("biomcp_servers.llm"))
+    names = asyncio.run(_list_tools("bioimagingmcp_servers.llm"))
     assert names == ["list_models", "complete", "chat", "chat_with_tools", "provider_capabilities", "mcp_capabilities", "mcp_call_tool"]
 
 
 def test_llm_stdio_protocol_exposes_provider_capabilities_without_credentials(monkeypatch):
-    monkeypatch.setenv("BIOMCP_LLM_BASE_URL", "http://127.0.0.1:11434/v1")
-    monkeypatch.setenv("BIOMCP_LLM_API_KEY", "test-key")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_BASE_URL", "http://127.0.0.1:11434/v1")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_API_KEY", "test-key")
     result = asyncio.run(
         _call_tool(
-            "biomcp_servers.llm",
+            "bioimagingmcp_servers.llm",
             "provider_capabilities",
             {},
-            env={**os.environ, "BIOMCP_LLM_BASE_URL": "http://127.0.0.1:11434/v1", "BIOMCP_LLM_API_KEY": "test-key"},
+            env={**os.environ, "BIOIMAGINGMCP_LLM_BASE_URL": "http://127.0.0.1:11434/v1", "BIOIMAGINGMCP_LLM_API_KEY": "test-key"},
         )
     )
     assert result["provider"] == "openai-compatible"
@@ -107,18 +107,18 @@ def test_llm_stdio_protocol_calls_tool_against_local_endpoint(monkeypatch):
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     base_url = f"http://127.0.0.1:{server.server_port}/v1"
-    monkeypatch.setenv("BIOMCP_LLM_BASE_URL", base_url)
-    monkeypatch.setenv("BIOMCP_LLM_API_KEY", "test-key")
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_BASE_URL", base_url)
+    monkeypatch.setenv("BIOIMAGINGMCP_LLM_API_KEY", "test-key")
     try:
         result = asyncio.run(
             _call_tool(
-                "biomcp_servers.llm",
+                "bioimagingmcp_servers.llm",
                 "complete",
                 {"prompt": "hello", "model": "test-model"},
                 env={
                     **os.environ,
-                    "BIOMCP_LLM_BASE_URL": base_url,
-                    "BIOMCP_LLM_API_KEY": "test-key",
+                    "BIOIMAGINGMCP_LLM_BASE_URL": base_url,
+                    "BIOIMAGINGMCP_LLM_API_KEY": "test-key",
                 },
             )
         )

@@ -17,14 +17,14 @@ async def _run_stdio_contract(tmp_path):
 
     params = StdioServerParameters(
         command=sys.executable,
-        args=["-m", "biomcp_servers.bioimage"],
-        env={**os.environ, "BIOMCP_ALLOWED_PATHS": str(tmp_path)},
+        args=["-m", "bioimagingmcp_servers.bioimage"],
+        env={**os.environ, "BIOIMAGINGMCP_ALLOWED_PATHS": str(tmp_path)},
     )
 
     async with Client(params) as client:
         listed = await client.list_tools()
         names = [tool.name for tool in listed.tools]
-        assert names == ["inspect_image", "intensity_summary", "threshold_image"]
+        assert names == ["inspect_image", "intensity_summary", "threshold_image", "measure_objects", "preview_image"]
 
         tool = next(tool for tool in listed.tools if tool.name == "inspect_image")
         schema = getattr(tool, "inputSchema", None)

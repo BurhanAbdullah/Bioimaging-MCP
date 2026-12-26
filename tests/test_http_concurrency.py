@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from biomcp.http import ConcurrencyLimitMiddleware, create_streamable_http_app
+from bioimagingmcp.http import ConcurrencyLimitMiddleware, create_streamable_http_app
 
 
 async def _send_collector(messages: list[dict[str, Any]], message: dict[str, Any]) -> None:
@@ -51,7 +51,7 @@ def test_concurrency_limit_rejects_saturated_request() -> None:
         assert second_send[0]["status"] == 503
         assert (b"retry-after", b"1") in second_send[0]["headers"]
         assert second_send[1]["body"].startswith(
-            b"BioMCP HTTP concurrency limit reached"
+            b"BioImagingMCP HTTP concurrency limit reached"
         )
 
         release.set()
@@ -107,7 +107,7 @@ def test_non_http_scopes_are_not_limited() -> None:
 def test_http_factory_reads_optional_concurrency_limit(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("BIOMCP_HTTP_MAX_CONCURRENCY", "4")
+    monkeypatch.setenv("BIOIMAGINGMCP_HTTP_MAX_CONCURRENCY", "4")
 
     class FakeServer:
         def streamable_http_app(self, **_: Any) -> Any:
@@ -122,7 +122,7 @@ def test_http_factory_reads_optional_concurrency_limit(
 def test_http_factory_rejects_invalid_concurrency_limit(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("BIOMCP_HTTP_MAX_CONCURRENCY", "0")
+    monkeypatch.setenv("BIOIMAGINGMCP_HTTP_MAX_CONCURRENCY", "0")
 
     class FakeServer:
         def streamable_http_app(self, **_: Any) -> Any:

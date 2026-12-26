@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-import biomcp.cli as cli
+import bioimagingmcp.cli as cli
 
 
 @pytest.mark.parametrize(
@@ -41,4 +41,4 @@ def test_generic_path_honors_xdg_config_home(monkeypatch, tmp_path):
 
     assert cli._client_paths(
         platform="linux", os_name="posix", home=tmp_path / "Home"
-    )["generic"] == tmp_path / "xdg" / "biomcp" / "mcp.json"
+    )["generic"] == tmp_path / "xdg" / "bioimagingmcp" / "mcp.json"

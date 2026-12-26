@@ -24,6 +24,6 @@ The broker resolves the configured executable once when the broker instance is c
 
 ## Concurrent downstream operation budget
 
-The MCPBrokerConfig.max_concurrent_operations setting limits simultaneous metadata, discovery, and tool-call lifecycles within one broker instance. The default is 4; valid values are 1–64. Set BIOMCP_MCP_MAX_CONCURRENT_OPERATIONS to configure it. When all slots are occupied, a caller waits only within its existing operation timeout; if capacity does not become available, the call fails with TimeoutError before opening another downstream session. The slot is released on success, failure, or timeout.
+The MCPBrokerConfig.max_concurrent_operations setting limits simultaneous metadata, discovery, and tool-call lifecycles within one broker instance. The default is 4; valid values are 1–64. Set BIOIMAGINGMCP_MCP_MAX_CONCURRENT_OPERATIONS to configure it. When all slots are occupied, a caller waits only within its existing operation timeout; if capacity does not become available, the call fails with TimeoutError before opening another downstream session. The slot is released on success, failure, or timeout.
 
 This is application-level admission control, not an OS CPU or memory limit. It is scoped to one broker instance and does not coordinate independent processes or broker instances. Hard resource isolation remains the responsibility of the deployment supervisor/container.

@@ -1,6 +1,6 @@
 import pytest
 
-from biomcp.server_info import discover_server_metadata
+from bioimagingmcp.server_info import discover_server_metadata
 
 
 def test_metadata_rejects_non_installable_server_before_launch():

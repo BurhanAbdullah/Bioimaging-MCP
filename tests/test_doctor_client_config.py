@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-import biomcp.doctor as doctor
+import bioimagingmcp.doctor as doctor
 
 
 def _entry():
@@ -9,7 +9,7 @@ def _entry():
         "name": "bioimage",
         "status": "experimental",
         "installable": True,
-        "command": "biomcp-bioimage",
+        "command": "bioimagingmcp-bioimage",
         "args": [],
         "transport": ["stdio"],
     }
@@ -28,13 +28,13 @@ def test_client_config_missing_is_nonblocking(monkeypatch, tmp_path):
 def test_client_config_match_is_healthy(monkeypatch, tmp_path):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
-    path = tmp_path / ".config/biomcp/mcp.json"
+    path = tmp_path / ".config/bioimagingmcp/mcp.json"
     path.parent.mkdir(parents=True)
     path.write_text(
         json.dumps({
             "mcpServers": {
-                "biomcp_bioimage": {
-                    "command": "biomcp-bioimage",
+                "bioimagingmcp_bioimage": {
+                    "command": "bioimagingmcp-bioimage",
                     "args": [],
                 }
             }
@@ -52,12 +52,12 @@ def test_client_config_match_is_healthy(monkeypatch, tmp_path):
 def test_client_config_drift_blocks_readiness(monkeypatch, tmp_path):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
-    path = tmp_path / ".config/biomcp/mcp.json"
+    path = tmp_path / ".config/bioimagingmcp/mcp.json"
     path.parent.mkdir(parents=True)
     path.write_text(
         json.dumps({
             "mcpServers": {
-                "biomcp_bioimage": {
+                "bioimagingmcp_bioimage": {
                     "command": "tampered-command",
                     "args": [],
                 }
@@ -70,13 +70,13 @@ def test_client_config_drift_blocks_readiness(monkeypatch, tmp_path):
 
     assert result["status"] == "drift"
     assert result["ok"] is False
-    assert result["expected"]["command"] == "biomcp-bioimage"
+    assert result["expected"]["command"] == "bioimagingmcp-bioimage"
 
 
 def test_client_config_invalid_json_blocks_readiness(monkeypatch, tmp_path):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
-    path = tmp_path / ".config/biomcp/mcp.json"
+    path = tmp_path / ".config/bioimagingmcp/mcp.json"
     path.parent.mkdir(parents=True)
     path.write_text("{not-json", encoding="utf-8")
 

@@ -1,7 +1,7 @@
 import json
 
-import biomcp.cli as cli
-from biomcp.cli import main
+import bioimagingmcp.cli as cli
+from bioimagingmcp.cli import main
 
 
 def test_discover_command_emits_live_provenance_snapshot(monkeypatch, capsys):

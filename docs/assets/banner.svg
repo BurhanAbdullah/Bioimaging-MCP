@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" font-family="Helvetica,Arial,sans-serif" role="img" aria-label="BioImagingMCP: AI agents connected to scientific software through MCP">
+<rect width="1200" height="400" rx="16" fill="#ffffff"/>
+<rect width="1200" height="10" fill="#8b173d"/>
+<text x="600" y="78" text-anchor="middle" font-size="52" font-weight="bold" fill="#17212b">BioImagingMCP</text>
+<text x="600" y="114" text-anchor="middle" font-size="20" fill="#52616d">MCP servers for bioimaging, bioinformatics and computational biology</text>
+<g stroke="#8b173d" stroke-width="2" fill="none"><path d="M600 172V200M130 228V200H1070V228M365 228V200M600 228V200M835 228V200"/></g>
+<rect x="500" y="138" width="200" height="40" rx="8" fill="#8b173d"/><text x="600" y="164" text-anchor="middle" font-size="18" fill="#ffffff">AI agent over MCP</text>
+<g fill="#ffffff" stroke="#8b173d" stroke-width="2"><rect x="30" y="228" width="200" height="120" rx="10"/><rect x="265" y="228" width="200" height="120" rx="10"/><rect x="500" y="228" width="200" height="120" rx="10"/><rect x="735" y="228" width="200" height="120" rx="10"/><rect x="970" y="228" width="200" height="120" rx="10"/></g>
+<g text-anchor="middle" fill="#17212b" font-size="18" font-weight="bold"><text x="130" y="260">Imaging</text><text x="365" y="260">Bioinformatics</text><text x="600" y="260">Computational</text><text x="835" y="260">Structure</text><text x="1070" y="260">Chemistry</text></g>
+<g text-anchor="middle" fill="#52616d" font-size="15"><text x="130" y="290">ImageJ, QuPath</text><text x="130" y="312">Cellpose, napari</text><text x="130" y="334">CellProfiler</text><text x="365" y="290">Sequences, BAM, VCF</text><text x="365" y="312">BLAST+, HMMER</text><text x="365" y="334">UniProt, PDB, NCBI</text><text x="600" y="290">Single-cell AnnData</text><text x="600" y="312">Snakemake, Nextflow</text><text x="600" y="334">LLM gateway</text><text x="835" y="290">PDB and mmCIF</text><text x="835" y="312">PyMOL</text><text x="835" y="334">GROMACS</text><text x="1070" y="290">RDKit</text><text x="1070" y="312">descriptors</text><text x="1070" y="334">similarity</text></g>
+<text x="600" y="382" text-anchor="middle" font-size="16" fill="#8b173d">AI orchestrates. Scientific software measures.</text>
+</svg>

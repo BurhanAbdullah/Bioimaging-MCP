@@ -1,21 +1,21 @@
-# BioMCP Architecture Audit and PowerMCP-Informed Design
+# BioImagingMCP Architecture Audit and PowerMCP-Informed Design
 
 **Audit date:** 2026-12-16  
-**Repositories inspected:** [PowerMCP](https://github.com/Power-Agent/PowerMCP) and [BioMCP](https://github.com/BurhanAbdullah/BioMCP)  
-**BioMCP base commit:** `45191b8453fb026342f7004b403bcef5348b3d91`  
+**Repositories inspected:** [PowerMCP](https://github.com/Power-Agent/PowerMCP) and [BioImagingMCP](https://github.com/BurhanAbdullah/Bioimaging-MCP)  
+**BioImagingMCP base commit:** `45191b8453fb026342f7004b403bcef5348b3d91`  
 **Scope:** Repository trees, package metadata, core registries, runtime/runner, transports, server factories, MCP broker, selected server integrations, test suites and CI workflows.
 
 ## 1. Executive conclusion
 
-BioMCP should adopt selected architectural patterns demonstrated by PowerMCP, but should not copy its repository or packaging layout. PowerMCP is a collection of domain-specific MCP integrations around power-system applications. BioMCP is a scientific interoperability platform spanning image data, scientific workflows, analysis engines, and model-assisted orchestration.
+BioImagingMCP should adopt selected architectural patterns demonstrated by PowerMCP, but should not copy its repository or packaging layout. PowerMCP is a collection of domain-specific MCP integrations around power-system applications. BioImagingMCP is a scientific interoperability platform spanning image data, scientific workflows, analysis engines, and model-assisted orchestration.
 
 The strongest direction is:
 
-- Keep BioMCP's `src/` package layout and setuptools packaging.
+- Keep BioImagingMCP's `src/` package layout and setuptools packaging.
 - Keep the registry authoritative for integration identity, lifecycle, installability, dependencies, configuration, transports, capabilities and declared tools.
 - Strengthen the registry schema and derive the website catalog, installer and docs from one canonical registry artifact.
 - Standardize server factories, lifecycle, health/readiness, capability discovery, provenance and error contracts.
-- Treat BioIO as the common scientific data/provenance substrate, not as a BioMCP-specific image parser or a copy of PowerIO.
+- Treat BioIO as the common scientific data/provenance substrate, not as a BioImagingMCP-specific image parser or a copy of PowerIO.
 - Provide safe, lazy adapters for external engines and preserve their upstream ownership.
 - Build a test matrix that separates contract tests, mocked integration tests, real-engine tests and dataset-based scientific validation.
 
@@ -46,22 +46,22 @@ Its runner explicitly distinguishes:
 
 It performs OS and dependency preflight before launch and emits actionable errors. Its OpenDSS server illustrates a grouped factory architecture in which server creation and tool registration are separated from lazy engine initialization. Other integrations use different structures, so PowerMCP is not literally uniform across all server implementations.
 
-Packaging is deliberately specialized: Hatchling force-includes top-level server directories into a single wheel under `powermcp/_servers/`, while preserving source directories for standalone execution. This makes sense for PowerMCP's existing layout, but is not a reason for BioMCP to leave its established `src/` package structure.
+Packaging is deliberately specialized: Hatchling force-includes top-level server directories into a single wheel under `powermcp/_servers/`, while preserving source directories for standalone execution. This makes sense for PowerMCP's existing layout, but is not a reason for BioImagingMCP to leave its established `src/` package structure.
 
 PowerMCP's README also provides a capability/install matrix and a practical installer workflow. Its CI runs tests across Python versions 3.11–3.14, executes integration-specific tests, and separately smoke-tests packaged wheel contents for a vendor catalog. Its tests include PowerIO case9 interoperability across server implementations; these tests exercise actual open-source tools, while vendor-specific tests can be gated by installed software/licensing.
 
 PowerMCP's security patterns include a shared path policy delegated to PowerIO, explicit handling of path arguments, and integration-specific restrictions such as PSS/E command metadata. These are useful examples but are not a universal guarantee that every integration has identical containment.
 
-### 2.2 BioMCP
+### 2.2 BioImagingMCP
 
-BioMCP's recursive `main` tree returned 113 entries and was not truncated. Its structure is compact:
+BioImagingMCP's recursive `main` tree returned 113 entries and was not truncated. Its structure is compact:
 
-- `src/biomcp/`: registry, CLI, installer/config, lifecycle, readiness assessment, transport resolution, MCP client, external MCP broker, LLM gateway support, provenance/evidence and HTTP app support.
-- `src/biomcp_servers/`: server implementations for BioImage, ImageJ/Fiji and LLM gateway.
+- `src/bioimagingmcp/`: registry, CLI, installer/config, lifecycle, readiness assessment, transport resolution, MCP client, external MCP broker, LLM gateway support, provenance/evidence and HTTP app support.
+- `src/bioimagingmcp_servers/`: server implementations for BioImage, ImageJ/Fiji and LLM gateway.
 - `src/bioio/`: BioIO scientific artifact/data foundation.
 - `tests/`: CLI, registry, transport, server, HTTP, broker, protocol, security and BioIO coverage.
-- `biomcp/registry.json`: repository/website-side registry copy.
-- `src/biomcp/registry.json`: packaged registry copy.
+- `bioimagingmcp/registry.json`: repository/website-side registry copy.
+- `src/bioimagingmcp/registry.json`: packaged registry copy.
 - `docs/`: website and documentation pages.
 - `.github/workflows/ci.yml`: test, quality, package-consumer and website workflows.
 
@@ -69,15 +69,15 @@ Important inspected files:
 
 - `pyproject.toml`
 - `README.md`
-- `src/biomcp/registry.py`
-- `src/biomcp/registry.json`
-- `src/biomcp/runner.py`
-- `src/biomcp/transport.py`
-- `src/biomcp/mcp_client.py`
-- `src/biomcp/mcp_broker.py`
-- `src/biomcp/contracts.py`
-- `src/biomcp_servers/bioimage.py`
-- `src/biomcp_servers/imagej.py`
+- `src/bioimagingmcp/registry.py`
+- `src/bioimagingmcp/registry.json`
+- `src/bioimagingmcp/runner.py`
+- `src/bioimagingmcp/transport.py`
+- `src/bioimagingmcp/mcp_client.py`
+- `src/bioimagingmcp/mcp_broker.py`
+- `src/bioimagingmcp/contracts.py`
+- `src/bioimagingmcp_servers/bioimage.py`
+- `src/bioimagingmcp_servers/imagej.py`
 - `.github/workflows/ci.yml`
 
 Current packaging uses setuptools, Python >=3.10, core dependencies `mcp>=2,<3` and `jsonschema`, optional bioimage/ImageJ/LLM/test extras, and console scripts for the manager and individual servers. This is a sensible starting point for independent optional scientific engines.
@@ -92,7 +92,7 @@ The current CLI includes list/catalog/tools/discover/validate/assess/lifecycle/c
 
 ## 3. Comparative architecture
 
-| Concern | PowerMCP pattern | BioMCP current state | BioMCP direction |
+| Concern | PowerMCP pattern | BioImagingMCP current state | BioImagingMCP direction |
 |---|---|---|---|
 | Integration catalogue | Typed registry with dependency, platform and launch metadata | JSON registry with lifecycle, dependencies, config, transports and capabilities | Preserve JSON contract; add typed validated model and schema versioning |
 | Server launch | Script/module/package runner with preflight | CLI and registry runner use command entrypoints | Add an explicit launch descriptor only where needed; avoid arbitrary commands |
@@ -100,7 +100,7 @@ The current CLI includes list/catalog/tools/discover/validate/assess/lifecycle/c
 | Optional dependencies | Extras per integration and convenience groups | Base package plus extras | Keep optional groups; define compatibility and resource requirements |
 | External engines | Vendor paths/config and lazy initialization | ImageJ executable bridge and downstream MCP broker | Standard engine adapter lifecycle and readiness state |
 | Common interchange | PowerIO IR and adapters | BioIO artifact/data foundation | Extend BioIO contracts for axes, units, metadata, provenance and artifact references |
-| Path security | Shared path policy in PowerIO plus adapter controls | Image checks and constrained broker; ImageJ path handling | A unified BioMCP resource/path policy for all local file operations |
+| Path security | Shared path policy in PowerIO plus adapter controls | Image checks and constrained broker; ImageJ path handling | A unified BioImagingMCP resource/path policy for all local file operations |
 | Tool contract verification | Integration tests; server-specific behavior | Live discovery and declared-vs-live contract validation | Expand contract snapshots and compatibility tests |
 | Scientific validation | Real case9/solver interoperability plus gated vendor tests | BioIO and image primitives; some live contract tests | Add known-answer datasets and independent scientific validation |
 | CI/package | Python matrix, tests, wheel smoke | Python matrix, test, quality, wheel/sdist consumer, website | Preserve and add integration contract matrix / OS matrix where relevant |
@@ -110,7 +110,7 @@ The current CLI includes list/catalog/tools/discover/validate/assess/lifecycle/c
 
 ### 4.1 Layers
 
-1. **BioMCP control plane**
+1. **BioImagingMCP control plane**
    - Registry and schema validation.
    - CLI and installation planning.
    - Configuration and secrets references.
@@ -159,7 +159,7 @@ Keep the existing package layout and evolve toward:
 
 ```text
 src/
-  biomcp/
+  bioimagingmcp/
     registry/
       __init__.py
       models.py
@@ -190,7 +190,7 @@ src/
     provenance.py
     readers/
     writers/
-  biomcp_servers/
+  bioimagingmcp_servers/
     bioimage/
       server.py
       tools/
@@ -278,7 +278,7 @@ Do not claim universal format support unless reader/writer tests demonstrate it.
 
 ## 8. Security and operational reliability
 
-Generalize BioMCP's existing secure broker principles:
+Generalize BioImagingMCP's existing secure broker principles:
 
 - Central allowed-root path resolution for every local path argument.
 - Symlink-aware containment checks and atomic file outputs.
@@ -397,11 +397,11 @@ Keep the existing Python 3.10–3.12 claims honest. Consider adding Python 3.13 
 
 ## 12. What this audit does and does not claim
 
-This audit inspected the complete recursive file trees for both repositories and read the key manager, registry, runner, package, transport, server, broker and CI files identified above. It also inspected representative PowerMCP server and real PowerIO interoperability tests, plus BioMCP's current BioImage and ImageJ implementations.
+This audit inspected the complete recursive file trees for both repositories and read the key manager, registry, runner, package, transport, server, broker and CI files identified above. It also inspected representative PowerMCP server and real PowerIO interoperability tests, plus BioImagingMCP's current BioImage and ImageJ implementations.
 
 It is a repository-level architecture audit, not a claim that every line in every integration, vendored dependency, workflow fixture or binary dataset was manually reviewed. No code was executed in a local Python environment as part of this remote GitHub inspection. Therefore, no local test counts, benchmark results or runtime behavior are asserted here.
 
-PowerMCP is available for inspection but the connected GitHub account has read-only permissions on `Power-Agent/PowerMCP`; BioMCP has write permissions. This branch changes BioMCP documentation only and does not modify PowerMCP.
+PowerMCP is available for inspection but the connected GitHub account has read-only permissions on `Power-Agent/PowerMCP`; BioImagingMCP has write permissions. This branch changes BioImagingMCP documentation only and does not modify PowerMCP.
 
 ## 13. Source files inspected
 
@@ -417,18 +417,18 @@ PowerMCP is available for inspection but the connected GitHub account has read-o
 - `tests/test_powerio_server.py`
 - `.github/workflows/test.yml`
 
-### BioMCP
+### BioImagingMCP
 - `pyproject.toml`
 - `README.md`
-- `biomcp/registry.json`
-- `src/biomcp/registry.json`
-- `src/biomcp/registry.py`
-- `src/biomcp/runner.py`
-- `src/biomcp/transport.py`
-- `src/biomcp/mcp_client.py`
-- `src/biomcp/mcp_broker.py`
-- `src/biomcp/contracts.py`
-- `src/biomcp_servers/bioimage.py`
-- `src/biomcp_servers/imagej.py`
+- `bioimagingmcp/registry.json`
+- `src/bioimagingmcp/registry.json`
+- `src/bioimagingmcp/registry.py`
+- `src/bioimagingmcp/runner.py`
+- `src/bioimagingmcp/transport.py`
+- `src/bioimagingmcp/mcp_client.py`
+- `src/bioimagingmcp/mcp_broker.py`
+- `src/bioimagingmcp/contracts.py`
+- `src/bioimagingmcp_servers/bioimage.py`
+- `src/bioimagingmcp_servers/imagej.py`
 - `src/bioio/core.py`
 - `.github/workflows/ci.yml`

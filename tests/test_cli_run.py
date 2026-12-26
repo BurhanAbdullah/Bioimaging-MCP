@@ -5,7 +5,7 @@ from argparse import Namespace
 
 import pytest
 
-from biomcp import cli
+from bioimagingmcp import cli
 
 
 def _entry(**overrides):

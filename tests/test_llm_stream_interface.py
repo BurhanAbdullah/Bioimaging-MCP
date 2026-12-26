@@ -1,6 +1,6 @@
 import pytest
 
-from biomcp.llm import OpenAICompatibleProvider, ProviderCapabilities, ProviderConfig
+from bioimagingmcp.llm import OpenAICompatibleProvider, ProviderCapabilities, ProviderConfig
 
 
 class _Response:

@@ -2,7 +2,7 @@ import json
 import os
 import sys
 
-from biomcp.mcp_broker import MCPBrokerConfig, MCPToolBroker
+from bioimagingmcp.mcp_broker import MCPBrokerConfig, MCPToolBroker
 
 
 SECRET = "super-secret-token-123456789"

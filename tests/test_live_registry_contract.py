@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from biomcp import contracts
+from bioimagingmcp import contracts
 
 
 def test_validate_server_reports_missing_and_unexpected_tools(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -18,10 +18,12 @@ def test_validate_server_reports_missing_and_unexpected_tools(monkeypatch: pytes
     assert result["declared_tools"] == [
         "inspect_image",
         "intensity_summary",
+        "measure_objects",
+        "preview_image",
         "threshold_image",
     ]
     assert result["live_tools"] == ["inspect_image", "new_tool"]
-    assert result["missing_tools"] == ["intensity_summary", "threshold_image"]
+    assert result["missing_tools"] == ["intensity_summary", "measure_objects", "preview_image", "threshold_image"]
     assert result["unexpected_tools"] == ["new_tool"]
     assert result["ok"] is False
 
@@ -34,7 +36,7 @@ def test_validate_server_forwards_declared_stdio_transport(monkeypatch: pytest.M
         return [
             {"name": "inspect_image"},
             {"name": "intensity_summary"},
-            {"name": "threshold_image"},
+            {"name": "threshold_image"}, {"name": "measure_objects"}, {"name": "preview_image"},
         ]
 
     monkeypatch.setattr(contracts, "discover_tools", fake_discover)

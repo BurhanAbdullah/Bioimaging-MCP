@@ -6,8 +6,8 @@ from argparse import Namespace
 
 import pytest
 
-from biomcp import cli
-from biomcp.mcp_broker import MCPBrokerConfig, MCPToolBroker, broker_config_from_environment
+from bioimagingmcp import cli
+from bioimagingmcp.mcp_broker import MCPBrokerConfig, MCPToolBroker, broker_config_from_environment
 
 
 SERVER_CODE = """
@@ -129,26 +129,26 @@ def test_tool_allowlist_blocks_execution():
 
 
 def test_environment_requires_explicit_command_executable_and_tool_allowlists(monkeypatch):
-    monkeypatch.setenv("BIOMCP_MCP_SERVER_COMMAND", json.dumps([sys.executable, "-c", SERVER_CODE]))
-    monkeypatch.delenv("BIOMCP_MCP_ALLOWED_EXECUTABLES", raising=False)
-    monkeypatch.setenv("BIOMCP_MCP_ALLOWED_TOOLS", json.dumps(["echo"]))
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_SERVER_COMMAND", json.dumps([sys.executable, "-c", SERVER_CODE]))
+    monkeypatch.delenv("BIOIMAGINGMCP_MCP_ALLOWED_EXECUTABLES", raising=False)
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_ALLOWED_TOOLS", json.dumps(["echo"]))
     with pytest.raises(RuntimeError, match="ALLOWED_EXECUTABLES"):
         broker_config_from_environment()
 
 
 def test_environment_rejects_unallowlisted_executable(monkeypatch):
-    monkeypatch.setenv("BIOMCP_MCP_SERVER_COMMAND", json.dumps([sys.executable, "-c", SERVER_CODE]))
-    monkeypatch.setenv("BIOMCP_MCP_ALLOWED_EXECUTABLES", json.dumps(["/bin/false"]))
-    monkeypatch.setenv("BIOMCP_MCP_ALLOWED_TOOLS", json.dumps(["echo"]))
-    with pytest.raises(RuntimeError, match="not in BIOMCP_MCP_ALLOWED_EXECUTABLES"):
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_SERVER_COMMAND", json.dumps([sys.executable, "-c", SERVER_CODE]))
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_ALLOWED_EXECUTABLES", json.dumps(["/bin/false"]))
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_ALLOWED_TOOLS", json.dumps(["echo"]))
+    with pytest.raises(RuntimeError, match="not in BIOIMAGINGMCP_MCP_ALLOWED_EXECUTABLES"):
         broker_config_from_environment()
 
 
 def test_environment_rejects_invalid_limits(monkeypatch):
-    monkeypatch.setenv("BIOMCP_MCP_SERVER_COMMAND", json.dumps([sys.executable]))
-    monkeypatch.setenv("BIOMCP_MCP_ALLOWED_EXECUTABLES", json.dumps([sys.executable]))
-    monkeypatch.setenv("BIOMCP_MCP_ALLOWED_TOOLS", json.dumps(["echo"]))
-    monkeypatch.setenv("BIOMCP_MCP_TOOL_TIMEOUT_SECONDS", "301")
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_SERVER_COMMAND", json.dumps([sys.executable]))
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_ALLOWED_EXECUTABLES", json.dumps([sys.executable]))
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_ALLOWED_TOOLS", json.dumps(["echo"]))
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_TOOL_TIMEOUT_SECONDS", "301")
     with pytest.raises(RuntimeError, match="must be 1..300"):
         broker_config_from_environment()
 
@@ -172,10 +172,10 @@ def test_config_rejects_empty_policy():
 
 
 def test_downstream_mcp_child_does_not_inherit_parent_environment_secrets(monkeypatch):
-    monkeypatch.setenv("BIOMCP_TEST_PARENT_SECRET", "must-not-cross-process-boundary")
+    monkeypatch.setenv("BIOIMAGINGMCP_TEST_PARENT_SECRET", "must-not-cross-process-boundary")
     config = MCPBrokerConfig(command=(sys.executable, "-c", ENV_PROBE_SERVER_CODE), allowed_executables=frozenset({os.path.realpath(sys.executable)}), allowed_tools=frozenset({"env_present"}), timeout_seconds=10, max_result_bytes=1024 * 1024)
     broker = MCPToolBroker(config)
-    result = broker.call_tool("env_present", {"name": "BIOMCP_TEST_PARENT_SECRET"})
+    result = broker.call_tool("env_present", {"name": "BIOIMAGINGMCP_TEST_PARENT_SECRET"})
     assert json.loads(result["content"][0]["text"])["present"] is False
 
 
@@ -184,7 +184,7 @@ def test_child_environment_secret_is_redacted_even_when_short():
         command=(sys.executable, "-c", SECRET_ECHO_SERVER_CODE),
         allowed_executables=frozenset({os.path.realpath(sys.executable)}),
         allowed_tools=frozenset({"reveal"}),
-        child_env=(("BIOMCP_TEST_SECRET", "short"),),
+        child_env=(("BIOIMAGINGMCP_TEST_SECRET", "short"),),
         timeout_seconds=10,
         max_result_bytes=1024 * 1024,
     )
@@ -284,11 +284,11 @@ def test_argument_budget_rejects_non_finite_json_numbers():
 
 
 def test_environment_argument_budget_is_validated(monkeypatch):
-    monkeypatch.setenv("BIOMCP_MCP_SERVER_COMMAND", json.dumps([sys.executable]))
-    monkeypatch.setenv("BIOMCP_MCP_ALLOWED_EXECUTABLES", json.dumps([sys.executable]))
-    monkeypatch.setenv("BIOMCP_MCP_ALLOWED_TOOLS", json.dumps(["echo"]))
-    monkeypatch.setenv("BIOMCP_MCP_MAX_ARGUMENT_BYTES", "0")
-    with pytest.raises(RuntimeError, match="BIOMCP_MCP_MAX_ARGUMENT_BYTES must be 1..67108864"):
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_SERVER_COMMAND", json.dumps([sys.executable]))
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_ALLOWED_EXECUTABLES", json.dumps([sys.executable]))
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_ALLOWED_TOOLS", json.dumps(["echo"]))
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_MAX_ARGUMENT_BYTES", "0")
+    with pytest.raises(RuntimeError, match="BIOIMAGINGMCP_MCP_MAX_ARGUMENT_BYTES must be 1..67108864"):
         broker_config_from_environment()
 
 
@@ -352,12 +352,12 @@ def test_broker_rejects_operations_when_concurrency_budget_is_exhausted():
 
 
 def test_environment_concurrency_budget_is_validated(monkeypatch):
-    monkeypatch.setenv("BIOMCP_MCP_SERVER_COMMAND", json.dumps([sys.executable]))
-    monkeypatch.setenv("BIOMCP_MCP_ALLOWED_EXECUTABLES", json.dumps([sys.executable]))
-    monkeypatch.setenv("BIOMCP_MCP_ALLOWED_TOOLS", json.dumps(["echo"]))
-    monkeypatch.setenv("BIOMCP_MCP_MAX_CONCURRENT_OPERATIONS", "3")
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_SERVER_COMMAND", json.dumps([sys.executable]))
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_ALLOWED_EXECUTABLES", json.dumps([sys.executable]))
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_ALLOWED_TOOLS", json.dumps(["echo"]))
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_MAX_CONCURRENT_OPERATIONS", "3")
     assert broker_config_from_environment().max_concurrent_operations == 3
 
-    monkeypatch.setenv("BIOMCP_MCP_MAX_CONCURRENT_OPERATIONS", "65")
-    with pytest.raises(RuntimeError, match="BIOMCP_MCP_MAX_CONCURRENT_OPERATIONS must be 1..64"):
+    monkeypatch.setenv("BIOIMAGINGMCP_MCP_MAX_CONCURRENT_OPERATIONS", "65")
+    with pytest.raises(RuntimeError, match="BIOIMAGINGMCP_MCP_MAX_CONCURRENT_OPERATIONS must be 1..64"):
         broker_config_from_environment()

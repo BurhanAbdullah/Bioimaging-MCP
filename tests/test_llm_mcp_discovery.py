@@ -1,4 +1,4 @@
-from biomcp_servers.llm import _mcp_discovery_payload
+from bioimagingmcp_servers.llm import _mcp_discovery_payload
 
 
 class _FakeBroker:

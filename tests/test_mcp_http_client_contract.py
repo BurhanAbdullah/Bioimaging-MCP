@@ -7,14 +7,14 @@ import time
 import pytest
 import uvicorn
 
-import biomcp.mcp_client as mcp_client
-from biomcp_servers.bioimage import create_http_app
+import bioimagingmcp.mcp_client as mcp_client
+from bioimagingmcp_servers.bioimage import create_http_app
 
 
 @pytest.fixture
 def live_http_server(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("BIOMCP_HTTP_ALLOWED_HOSTS", "127.0.0.1:*")
-    monkeypatch.delenv("BIOMCP_HTTP_ALLOWED_ORIGINS", raising=False)
+    monkeypatch.setenv("BIOIMAGINGMCP_HTTP_ALLOWED_HOSTS", "127.0.0.1:*")
+    monkeypatch.delenv("BIOIMAGINGMCP_HTTP_ALLOWED_ORIGINS", raising=False)
     app = create_http_app()
 
     with socket.socket() as probe:
@@ -43,7 +43,7 @@ def live_http_server(monkeypatch: pytest.MonkeyPatch):
         "installable": False,
         "transport": ["streamable-http"],
         "endpoint": f"http://127.0.0.1:{port}/mcp",
-        "tools": ["inspect_image", "intensity_summary", "threshold_image"],
+        "tools": ["inspect_image", "intensity_summary", "threshold_image", "measure_objects", "preview_image"],
     }
     monkeypatch.setattr(mcp_client, "get_server", lambda name: entry)
     try:
@@ -58,7 +58,7 @@ def test_transport_aware_client_discovers_tools_over_real_http(live_http_server)
     assert [tool["name"] for tool in tools] == [
         "inspect_image",
         "intensity_summary",
-        "threshold_image",
+        "threshold_image", "measure_objects", "preview_image"
     ]
 
 
@@ -67,7 +67,7 @@ def test_registry_default_client_discovers_tools_over_real_http(live_http_server
     assert [tool["name"] for tool in tools] == [
         "inspect_image",
         "intensity_summary",
-        "threshold_image",
+        "threshold_image", "measure_objects", "preview_image"
     ]
 
 
@@ -77,7 +77,7 @@ def test_transport_aware_client_calls_tool_over_real_http(live_http_server, tmp_
 
     image = tmp_path / "http-contract.tif"
     tifffile.imwrite(image, np.array([[0, 1], [2, 3]], dtype=np.uint8))
-    monkeypatch.setenv("BIOMCP_ALLOWED_PATHS", str(tmp_path))
+    monkeypatch.setenv("BIOIMAGINGMCP_ALLOWED_PATHS", str(tmp_path))
     result = mcp_client.call_tool(
         "fixture-http",
         "inspect_image",
@@ -103,7 +103,7 @@ def test_registry_default_client_calls_tool_over_real_http(live_http_server, tmp
 
     image = tmp_path / "http-default-contract.tif"
     tifffile.imwrite(image, np.array([[0, 1], [2, 3]], dtype=np.uint8))
-    monkeypatch.setenv("BIOMCP_ALLOWED_PATHS", str(tmp_path))
+    monkeypatch.setenv("BIOIMAGINGMCP_ALLOWED_PATHS", str(tmp_path))
     result = mcp_client.call_tool(
         "fixture-http",
         "inspect_image",

@@ -1,6 +1,6 @@
 import pytest
 
-import biomcp.transport as transport
+import bioimagingmcp.transport as transport
 
 
 def test_stdio_transport_resolution_is_registry_authoritative(monkeypatch):

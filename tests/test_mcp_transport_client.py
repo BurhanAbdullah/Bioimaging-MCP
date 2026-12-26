@@ -1,6 +1,6 @@
 import pytest
 
-import biomcp.mcp_client as mcp_client
+import bioimagingmcp.mcp_client as mcp_client
 
 
 def test_http_client_uses_registry_declared_endpoint(monkeypatch):

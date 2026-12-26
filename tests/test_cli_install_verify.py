@@ -1,6 +1,6 @@
 from argparse import Namespace
 
-from biomcp import cli
+from bioimagingmcp import cli
 
 
 def test_install_verify_flag_defaults_false():

@@ -1,6 +1,6 @@
 import inspect
 
-from biomcp_servers import llm as llm_server
+from bioimagingmcp_servers import llm as llm_server
 
 
 def test_chat_with_tools_entrypoint_validates_context():

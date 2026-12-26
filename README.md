@@ -1,523 +1,244 @@
-# BioMCP
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="BioImagingMCP connects AI agents to imaging, bioinformatics, computational biology, structure and chemistry tools" width="100%">
+</p>
+
+<h1 align="center">BioImagingMCP</h1>
+
+<p align="center"><b>Ask your AI assistant about your own microscopy images, sequences, variants, structures and molecules.<br>The scientific software does the computing, on your computer.</b></p>
 
 <p align="center">
-  <img src="1.jpeg" alt="BioMCP scientific software interoperability" width="100%">
+  <a href="https://github.com/BurhanAbdullah/Bioimaging-MCP/actions/workflows/ci.yml"><img src="https://github.com/BurhanAbdullah/Bioimaging-MCP/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT license"></a>
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10 or newer"></a>
+  <a href="https://modelcontextprotocol.io/"><img src="https://img.shields.io/badge/protocol-MCP-8b173d.svg" alt="Model Context Protocol"></a>
 </p>
 
 <p align="center">
-  <strong>Open scientific software interoperability through MCP.</strong>
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#what-you-can-ask">Examples</a> ·
+  <a href="#tools">Tools</a> ·
+  <a href="#safety">Safety</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
-<p align="center">
-  Connect scientific applications, command-line tools, model runtimes, and external MCP services through one consistent interface.
-</p>
+BioImagingMCP is an open-source set of [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) servers for biology. One command gives Claude, Codex or another MCP client 49 tools built on scikit-image, Biopython, RDKit, BLAST+, GROMACS, PyMOL, Nextflow and more.
 
-<p align="center">
-  <a href="https://github.com/BurhanAbdullah/BioMCP">GitHub</a> ·
-  <a href="https://burhanabdullah.github.io/BioNuclei-OpenLab/biomcp.html">Documentation</a> ·
-  <a href="https://modelcontextprotocol.io/">Model Context Protocol</a>
-</p>
+## Quick start
 
----
-
-> **Install from GitHub, not from PyPI.** The name `biomcp` on PyPI belongs to a different project by another author. `pip install biomcp` does not install this one.
-
-## 🌟 What is BioMCP?
-
-**BioMCP** is an open-source scientific interoperability platform built around the **Model Context Protocol (MCP)**.
-
-Scientific computing is spread across Python libraries, command-line programs, desktop applications, image-analysis tools, model runtimes, and independent MCP services. BioMCP provides a common way to discover, configure, validate, and invoke these systems from MCP-compatible clients.
-
-BioMCP focuses on interoperability rather than reimplementing scientific software. The scientific application remains responsible for its algorithms and scientific computation; BioMCP provides the integration, execution boundary, protocol interface, configuration, and result transport.
-
-### BioMCP provides
-
-- MCP servers for scientific applications and services
-- Registry-driven integration discovery
-- MCP capability and tool discovery
-- Typed tool contracts and argument validation
-- Controlled local process execution
-- External MCP server integration
-- LLM provider integration
-- CLI-based installation and configuration
-- MCP client configuration generation
-- Execution timeouts and bounded results
-- Credential and environment isolation
-- Package and installed-consumer validation
-
-## 🤝 Scientific Interoperability Vision
-
-BioMCP is intended to make scientific software easier to use from modern AI applications without requiring every scientific project to build its own MCP integration from scratch.
-
-The project is built around a few practical goals:
-
-- **Interoperability**: Connect different scientific systems through MCP.
-- **Reproducibility**: Make integrations, dependencies, configuration, and execution requirements explicit.
-- **Safety**: Bound local execution, network access, credentials, timeouts, and outputs where appropriate.
-- **Extensibility**: Add scientific applications through explicit adapters and registry definitions.
-- **Validation**: Treat protocol compatibility and package usability as executable properties.
-- **Scientific integrity**: Preserve the distinction between interoperability software and the scientific software performing the computation.
-
-## 🚀 Getting Started
-
-### 📖 Quick start
-
-> **🚀 New to BioMCP? Start here!**
-
-Install the package:
+You need Python 3.10 or newer.
 
 ```bash
-pip install "biomcp @ git+https://github.com/BurhanAbdullah/BioMCP"
+python -m venv bioimaging && . bioimaging/bin/activate    # Windows: bioimaging\Scripts\activate
+pip install "bioimagingmcp[all] @ git+https://github.com/BurhanAbdullah/Bioimaging-MCP"
+bioimagingmcp install --unified --clients claude-desktop  # or claude-code, codex
 ```
 
-Check the installation:
+Restart your client and ask a question. BioImagingMCP is not on PyPI yet, so install it from GitHub.
 
-```bash
-biomcp doctor
+<details>
+<summary><b>Configure your client by hand</b></summary>
+
+Add this to your client's MCP settings. Use the full path to the command, which `which bioimagingmcp` prints (`where bioimagingmcp` on Windows).
+
+```json
+{
+  "mcpServers": {
+    "bioimagingmcp": {
+      "command": "/full/path/to/bioimagingmcp",
+      "args": ["serve"],
+      "env": { "BIOIMAGINGMCP_ALLOWED_PATHS": "/path/to/your/data" }
+    }
+  }
+}
 ```
 
-See the available integrations:
+</details>
 
-```bash
-biomcp list
+<details>
+<summary><b>Let an AI agent install it</b></summary>
+
+Paste this into Claude Code, Codex or another coding agent.
+
+```text
+Install and configure BioImagingMCP (https://github.com/BurhanAbdullah/Bioimaging-MCP) on this computer.
+Follow https://raw.githubusercontent.com/BurhanAbdullah/Bioimaging-MCP/main/llms-install.md
+Servers I want: <for example bioimage, sequence, chemistry, or "all">
+MCP clients to configure: <for example Claude Desktop, Claude Code, Codex>
 ```
 
-Launch an MCP server:
+</details>
 
-```bash
-biomcp run bioimage
-```
+## What you can ask
 
-Other registered servers can be launched with the same command:
-
-```bash
-biomcp run imagej
-biomcp run llm
-```
-
-### Use it with BioNuclei
-
-BioNuclei is a separate project with its own MCP server, `bionuclei-mcp`. Install both, and BioMCP can find and call it:
-
-```bash
-pip install "bionuclei[runtime] @ git+https://github.com/BurhanAbdullah/BioNuclei-OpenLab"
-biomcp discover bionuclei
-biomcp call bionuclei inspect_image --arguments '{"input_path": "cells.tif"}'
-```
-
-Its six tools are `inspect_image`, `predict_image`, `evaluate_image`, `compute_instance_metrics`, `load_result_summary` and `read_provenance`. To use them from the browser with an approval step, see the [Studio 2.0 guide](https://burhanabdullah.github.io/BioNuclei-OpenLab/studio2-guide.html).
-
-### Configure an MCP client
-
-BioMCP can generate configuration for supported MCP clients:
-
-```bash
-biomcp install --servers bioimage,imagej,llm --clients claude-desktop
-```
-
-Preview the changes first:
-
-```bash
-biomcp install --servers bioimage,llm --clients generic --dry-run
-```
-
-For non-interactive installation of selected integrations:
-
-```bash
-biomcp install --servers bioimage,llm --clients generic --yes
-```
-
-The installer uses the BioMCP registry to determine the server command, dependencies, configuration requirements, and supported integration metadata.
-
-## 🧬 Current Integrations
-
-| Integration | Description | Status |
-|---|---|---|
-| **BioImage** | Image inspection, intensity summaries, and thresholding tools | Experimental |
-| **ImageJ / Fiji** | Controlled bridge to a configured local ImageJ/Fiji runtime | Experimental |
-| **LLM Gateway** | Provider-oriented integration for OpenAI-compatible model endpoints | Experimental |
-| **BioNuclei** | Segments and measures nuclei, through its own MCP server | External. The MCP connection is validated. Read its [limitations](https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/docs/LIMITATIONS.md) before you trust results on your own images |
-
-BioMCP uses conservative lifecycle states:
-
-- **Planned** — proposed integration without an installable implementation.
-- **Experimental** — executable implementation exists but the complete validation gate is not yet satisfied.
-- **Validated** — implementation and project checks provide sufficient evidence for the stated capability.
-- **External** — the scientific system is maintained outside this repository.
-
-The presence of a planned software project in the roadmap does not mean that an adapter has already been implemented.
-
-## 🧠 MCP
-
-The **Model Context Protocol** provides the common protocol boundary used by BioMCP.
-
-MCP allows AI applications to work with external tools and services through standardized interfaces for capabilities, tools, resources, prompts, and structured results.
-
-BioMCP currently uses MCP for:
-
-- Tool discovery
-- Capability discovery
-- Tool schema inspection
-- Argument validation
-- Controlled tool execution
-- Structured results
-- MCP client/server interoperability
-- External MCP service integration
-
-Where practical, BioMCP validates integrations using actual MCP client sessions rather than relying only on imports or isolated Python unit tests.
-
-Useful MCP resources:
-
-- [Model Context Protocol](https://modelcontextprotocol.io/)
-- [MCP documentation](https://modelcontextprotocol.io/docs)
-- [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)
-
-## 📦 Installation
-
-BioMCP is a Python package, installed from this repository. It is not on PyPI.
-
-```bash
-pip install "biomcp @ git+https://github.com/BurhanAbdullah/BioMCP"
-```
-
-Python 3.10+ is required.
-
-### Optional integrations
-
-Integration families can be installed through optional dependencies when required:
-
-```bash
-pip install "biomcp[bioimage] @ git+https://github.com/BurhanAbdullah/BioMCP"
-```
-
-Testing dependencies:
-
-```bash
-pip install "biomcp[test] @ git+https://github.com/BurhanAbdullah/BioMCP"
-```
-
-The core package does not require every scientific application to be installed. Integrations that depend on local software, executables, models, or other runtime assets document those requirements separately.
-
-## 🛠️ CLI Commands
-
-| Command | Description |
+| You ask | Tools that answer |
 |---|---|
-| `biomcp install` | Install selected integrations and configure MCP clients |
-| `biomcp list` | List registered integrations and lifecycle state |
-| `biomcp tools <server>` | Inspect tools exposed by a registered server |
-| `biomcp call <server> <tool>` | Invoke a registered MCP tool |
-| `biomcp run <server>` | Launch a registered MCP server |
-| `biomcp doctor` | Check dependencies, executables, and configuration |
-| `biomcp config` | Inspect and manage supported configuration |
+| "Is this TIFF saturated? Show me what it looks like." | `intensity_summary`, `preview_image` |
+| "Count the objects in this image and give their sizes." | `measure_objects` |
+| "Summarize the variants in sample.vcf." | `variant_summary` |
+| "Check read length, GC and Q30 in reads.fastq." | `sequence_stats` |
+| "Search these proteins against my local database." | `blast_search` or `hmmer_search` |
+| "Draw model.pdb and list its chains." | `render_structure`, `chain_sequences` |
+| "Does aspirin pass the Lipinski rules?" | `molecule_descriptors` |
+| "How many cells of each type are in cells.h5ad?" | `obs_value_counts` |
+| "What is the RMSD of this trajectory?" | `gromacs_rmsd` |
 
-Examples:
-
-```bash
-biomcp list
-biomcp tools bioimage
-biomcp doctor --server bioimage
-biomcp run bioimage
-biomcp run llm
-```
-
-### Installation options
+You can also try a tool from the terminal, without an AI client.
 
 ```bash
-biomcp install --servers bioimage,llm --clients generic
-biomcp install --servers bioimage,llm --clients codex
-biomcp install --servers bioimage --clients claude-desktop --dry-run
+bioimagingmcp call chemistry molecule_descriptors --arguments '{"smiles": "CC(=O)Oc1ccccc1C(=O)O"}'
 ```
 
-## 🤖 LLM Gateway
+The reply includes the formula `C9H8O4`, a molecular weight of 180.16 and zero Lipinski violations.
 
-BioMCP includes an experimental **LLM Gateway** for connecting model endpoints to MCP-based workflows.
+## How it works
 
-The gateway is designed around provider configuration and explicit capability metadata rather than assuming that every provider implements the same API surface.
-
-### Provider profiles
-
-Current provider profiles include:
-
-- OpenAI-compatible endpoints
-- Ollama
-- vLLM
-
-### Gateway capabilities
-
-The gateway currently provides infrastructure for:
-
-- Model discovery
-- Provider capability discovery
-- Chat/completions requests
-- Responses API requests
-- Streaming transport
-- Structured-output controls
-- Tool-calling controls
-- Request timeouts
-- Response-size limits
-- Bounded retries
-- Redirect protection
-- Credential isolation
-- Sanitized transport errors
-- Controlled MCP capability discovery
-- Controlled MCP tool execution
-
-Capabilities are explicitly advertised and enforced by the provider configuration. A provider is not assumed to support a feature simply because another provider does.
-
-### LLM configuration
-
-```bash
-export BIOMCP_LLM_PROVIDER=openai-compatible
-export BIOMCP_LLM_BASE_URL=https://api.openai.com/v1
-export BIOMCP_LLM_API_KEY=...
-export BIOMCP_LLM_MODEL=...
+```mermaid
+flowchart LR
+    A[AI client] <-->|MCP| B[BioImagingMCP]
+    B --> C[Python libraries<br>scikit-image, Biopython, RDKit, AnnData]
+    B --> D[Installed programs<br>BLAST+, GROMACS, PyMOL, QuPath]
+    C --> E[(Your files)]
+    D --> E
 ```
 
-Optional transport controls:
+The assistant picks a tool and its inputs. The library or program computes the answer. BioImagingMCP checks which files may be read and reports why a request failed.
 
-```bash
-export BIOMCP_LLM_TIMEOUT_SECONDS=60
-export BIOMCP_LLM_MAX_RESPONSE_BYTES=16777216
-```
+## Tools
 
-Credentials are supplied through the environment and are not stored in registry metadata.
+Libraries come with a pip extra. Programs are installed separately, and BioImagingMCP finds them on your `PATH`.
 
-## 🔌 Registry
+| Area | Server id | Needs | Tools |
+|---|---|---|---|
+| Imaging | `bioimage` | included in `all` | `inspect_image`, `intensity_summary`, `threshold_image`, `measure_objects`, `preview_image` |
+| | `imagej` | ImageJ or Fiji | `imagej_status`, `run_macro` |
+| | `cellpose` | `cellpose` extra | `cellpose_status`, `cellpose_segment` |
+| | `cellprofiler` | CellProfiler | `cellprofiler_status`, `cellprofiler_run` |
+| | `qupath` | QuPath | `qupath_status`, `qupath_script` |
+| | `napari` | `napari` extra, a desktop | `napari_status`, `napari_open` |
+| Bioinformatics | `sequence` | included in `all` | `sequence_stats`, `reverse_complement`, `translate_sequence`, `pairwise_align` |
+| | `genomics` | included in `all` | `alignment_stats`, `variant_summary`, `feature_summary` |
+| | `blastplus` | BLAST+ | `blast_status`, `blast_search` |
+| | `hmmer` | HMMER | `hmmer_status`, `hmmer_search` |
+| | `databases` | network opt-in | `uniprot_search`, `uniprot_entry`, `pdb_entry`, `ncbi_search`, `ncbi_summary` |
+| Single-cell | `singlecell` | included in `all` | `anndata_summary`, `obs_value_counts`, `qc_metrics` |
+| Structure | `structure` | included in `all` | `structure_summary`, `chain_sequences`, `atom_distance` |
+| | `pymol` | PyMOL | `pymol_status`, `render_structure` |
+| | `gromacs` | GROMACS | `gromacs_status`, `gromacs_check`, `gromacs_rmsd` |
+| Chemistry | `chemistry` | included in `all` | `molecule_descriptors`, `substructure_match`, `tanimoto_similarity` |
+| Workflows | `snakemake` | included in `all` | `snakemake_status`, `snakemake_run` |
+| | `nextflow` | Nextflow | `nextflow_status`, `nextflow_run` |
 
-BioMCP is registry-driven. Integration metadata is kept separate from the scientific implementation so that the CLI, installer, discovery layer, and client configuration system can work from the same source of truth.
+Two more servers run on their own, outside the combined server. `llm` connects model endpoints ([guide](docs/llm-gateway.md)). [`bionuclei`](https://github.com/BurhanAbdullah/BioNuclei-OpenLab) is a separate nuclear segmentation project.
 
-Registry entries can describe:
+### How far each server is tested
 
-- Integration identity
-- Lifecycle state
-- Server command
-- MCP transport
-- Tools
-- Dependencies
-- Installation requirements
-- Environment variables
-- Provider configuration
-- Runtime requirements
+All servers in this repository are **experimental**. None has been validated against reference datasets, so check results before you rely on them.
 
-This also makes it possible to distinguish a documented roadmap item from an executable integration.
-
-## 🔬 Scientific Software
-
-BioMCP is intended to provide MCP interfaces for scientific software across multiple disciplines.
-
-### Planned integration areas
-
-| Software | Intended scope |
+| Tests use | Servers |
 |---|---|
-| PyMOL | Molecular visualization and structural biology |
-| CellProfiler | Reproducible bioimage analysis |
-| BLAST+ | Local sequence similarity analysis |
-| napari | Interactive bioimage analysis and visualization |
-| QuPath | Digital pathology |
-| Cellpose | Cell and object segmentation |
-| RDKit | Cheminformatics |
-| GROMACS | Molecular dynamics |
-| HMMER | Sequence homology analysis |
-| samtools / bcftools | Genomic data processing |
-| Nextflow / Snakemake | Reproducible workflow orchestration |
+| The real library or program | `bioimage`, `sequence`, `genomics`, `structure`, `chemistry`, `singlecell`, `blastplus`, `hmmer`, `gromacs`, `pymol`, `qupath`, `nextflow`, `snakemake` (dry run) |
+| A stand-in, so the real software is untested | `imagej`, `llm`, `cellpose`, `cellprofiler`, `napari`, `databases` |
 
-These entries describe intended scope only. They do not imply that the corresponding adapters are already available.
+Testing so far is on Linux. Windows and macOS are untested.
 
-## 🧪 Scientific Tool Contracts
+## Safety
 
-BioMCP integrations are intended to expose scientific operations as explicit, inspectable tool contracts.
+- **Files.** Tools read only inside `BIOIMAGINGMCP_ALLOWED_PATHS`, which defaults to your home folder. Point it at your data folder.
+- **Code.** `snakemake_run`, `nextflow_run`, `qupath_script` and `cellprofiler_run` stay off until you set `BIOIMAGINGMCP_ALLOW_CODE_EXECUTION=1`. They run your scripts with your account's permissions, including in a Snakemake dry run.
+- **Network.** Database tools stay off until you set `BIOIMAGINGMCP_ALLOW_NETWORK=1`. They send your search terms and accessions to UniProt, RCSB PDB and NCBI.
+- **Outputs.** Tools that save results create new files and leave existing ones alone.
+- **ImageJ and BLAST.** `run_macro` needs no opt-in, and a macro can do anything your account can do. BLAST alias files can point to other files, so search only databases you trust.
 
-A mature integration should document:
+Your AI client sees what the tools return, and may send it to its model provider. Think about this before you use patient or unpublished data.
 
-| Area | Requirement |
+## Configuration
+
+Set these in the `env` block of your client settings. Program paths can also be saved with `bioimagingmcp config set servers.<KEY> <path>`.
+
+<details>
+<summary><b>Program locations and limits</b></summary>
+
+| Setting | Meaning |
 |---|---|
-| Capability | Scientific purpose of the operation |
-| Inputs | Types, ranges, units, and file requirements |
-| Outputs | Result schema and artifact semantics |
-| Dependencies | Libraries, executables, models, or datasets |
-| Execution | Process, network, and resource requirements |
-| Failure | Expected errors and incomplete-result behavior |
-| Provenance | Software identity, versions, and relevant parameters |
-| Validation | Evidence supporting the integration lifecycle state |
+| `BIOIMAGINGMCP_IMAGEJ_EXECUTABLE` | ImageJ or Fiji, required for `imagej` |
+| `BIOIMAGINGMCP_BLAST_BIN` | Folder holding the BLAST+ programs |
+| `BIOIMAGINGMCP_HMMER_HMMSEARCH`, `BIOIMAGINGMCP_HMMER_PHMMER` | HMMER programs |
+| `BIOIMAGINGMCP_GROMACS_EXECUTABLE` | GROMACS |
+| `BIOIMAGINGMCP_PYMOL_EXECUTABLE` | PyMOL |
+| `BIOIMAGINGMCP_QUPATH_EXECUTABLE` | QuPath |
+| `BIOIMAGINGMCP_CELLPROFILER_EXECUTABLE` | CellProfiler |
+| `BIOIMAGINGMCP_NEXTFLOW_EXECUTABLE` | Nextflow |
+| `NCBI_API_KEY` | Optional NCBI key |
+| `BIOIMAGINGMCP_MAX_INPUT_BYTES` | Largest input file, 512 MiB |
+| `BIOIMAGINGMCP_MAX_DECODED_BYTES` | Largest unpacked data, 512 MiB |
+| `BIOIMAGINGMCP_MAX_IMAGE_ELEMENTS` | Largest image, 100 million values |
+| `BIOIMAGINGMCP_MAX_RECORDS` | Most records read, 1 million |
+| `BIOIMAGINGMCP_MAX_CELLS` | Most single cells read, 1 million |
 
-An execution failure must remain an execution failure. An adapter should never convert an unsuccessful scientific operation into a plausible-looking scientific result.
+SAM and BAM files need `pysam`, which the `genomics` extra installs on Linux and macOS. It is not available on Windows. VCF, BED and GFF work everywhere.
 
-## 🔐 Security and Execution
+</details>
 
-Scientific integrations may execute local programs or communicate with external services. BioMCP therefore treats execution boundaries as part of the integration contract.
+<details>
+<summary><b>The combined server, HTTP and command line</b></summary>
 
-Current controls include, where applicable:
+`bioimagingmcp serve` offers every tool in one server. Add `--servers bioimage,sequence` to offer only some. It also provides the resource `bioimagingmcp://registry` and the prompts `image_quality_check`, `variant_review`, `sequencing_qc`, `single_cell_overview` and `structure_overview`.
 
-- Input and argument validation
-- Executable allowlisting
-- Tool allowlisting
-- Path and configuration validation
-- Controlled subprocess environments
-- Timeout enforcement
-- Output-size limits
-- Restricted credential inheritance
-- Endpoint validation
-- Redirect protection
-- Sanitized errors
-- Explicit network requirements
+For HTTP, run `bioimagingmcp serve --transport streamable-http --port 8000`. It listens on your own computer only. To listen elsewhere, set `--host` and `BIOIMAGINGMCP_HTTP_ALLOWED_HOSTS`. There is no login, so put an authenticating proxy in front before you expose it.
 
-The controls applied depend on the integration and its execution model.
+| Command | What it does |
+|---|---|
+| `bioimagingmcp install` | Setup wizard. Options include `--unified`, `--servers`, `--all`, `--clients`, `--dry-run`, `--plan`, `--yes` |
+| `bioimagingmcp list` | All servers and their status |
+| `bioimagingmcp doctor` | Check libraries, programs and settings |
+| `bioimagingmcp run <id>` | Start one server |
+| `bioimagingmcp serve` | Start the combined server |
+| `bioimagingmcp tools <id>` | List a server's tools |
+| `bioimagingmcp call <id> <tool> --arguments '{...}'` | Call one tool |
+| `bioimagingmcp config show` | Show saved settings |
 
-## 🧫 Validation and Testing
+</details>
 
-BioMCP is developed around executable validation rather than source-tree assumptions.
+## Troubleshooting
 
-Validation can include:
+| Problem | Fix |
+|---|---|
+| The client shows no tools | Restart the client. Check that `command` is a full path |
+| "outside configured BioImagingMCP allowed roots" | Add the data folder to `BIOIMAGINGMCP_ALLOWED_PATHS` |
+| A program is reported missing | Run `bioimagingmcp doctor`, then set its path from the table above |
+| A tool says to set `ALLOW_CODE_EXECUTION` or `ALLOW_NETWORK` | Add the setting to the `env` block if you accept what it allows |
 
-- Unit tests
-- Integration tests
-- MCP protocol tests
-- Real MCP client/server sessions
-- Security regression tests
-- Wheel builds
-- Source-distribution builds
-- Installed-package consumer tests
-- CI testing across supported Python versions
+`doctor` checks every server, so ones you do not use may show as missing. For anything else, [open an issue](https://github.com/BurhanAbdullah/Bioimaging-MCP/issues).
 
-A source import succeeding is not sufficient evidence that a packaged integration works.
-
-For integrations that expose MCP servers, protocol-level tests are used to verify tool discovery and invocation through the actual MCP interface where practical.
-
-## 💻 Development
-
-Clone the repository:
+## Contributing
 
 ```bash
-git clone https://github.com/BurhanAbdullah/BioMCP.git
-cd BioMCP
-python -m venv .venv
-```
-
-Activate the environment and install development dependencies:
-
-```bash
-python -m pip install --upgrade pip
-pip install -e '.[test]'
-```
-
-Run the test suite:
-
-```bash
+git clone https://github.com/BurhanAbdullah/Bioimaging-MCP.git
+cd Bioimaging-MCP
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[test]"
 pytest
 ```
 
-For BioImage development:
+To add a server, write `src/bioimagingmcp_servers/<name>.py` with `create_server()` and `main()`, add an extra and a script in `pyproject.toml`, add the entry to the three `registry.json` files, and add a test with a known answer.
 
-```bash
-pip install -e '.[bioimage]'
+## Citing
+
+```bibtex
+@software{abdullah_bioimagingmcp_2026,
+  author = {Abdullah, Burhan},
+  title  = {BioImagingMCP: MCP servers for bioimaging, bioinformatics and computational biology},
+  year   = {2026},
+  url    = {https://github.com/BurhanAbdullah/Bioimaging-MCP}
+}
 ```
 
-ImageJ/Fiji integrations require an explicitly configured local installation.
+Please also cite the scientific software that did your analysis.
 
-## 🧩 Package Structure
+## Moving from BioMCP
 
-```text
-BioMCP/
-├── src/
-│   ├── biomcp/
-│   │   ├── cli.py
-│   │   ├── doctor.py
-│   │   ├── llm.py
-│   │   ├── registry.py
-│   │   └── registry.json
-│   └── biomcp_servers/
-│       ├── bioimage.py
-│       ├── imagej.py
-│       └── llm.py
-├── tests/
-├── docs/
-├── pyproject.toml
-└── .github/
-    └── workflows/
-```
+This project was previously named BioMCP. The package, command, modules and settings changed from `biomcp` and `BIOMCP_` to `bioimagingmcp` and `BIOIMAGINGMCP_`, and `bioio` is now `bioimagingmcp.bioio`. Run `pip uninstall biomcp`, install again, and remove old `biomcp_*` entries from your client settings. Saved settings move from `~/.biomcp` to `~/.bioimagingmcp`.
 
-Console entry points include:
+## License
 
-```text
-biomcp
-biomcp-bioimage
-biomcp-imagej
-biomcp-llm
-```
-
-## 🧑‍💻 Contributing
-
-Contributions are welcome.
-
-For a new scientific integration, please provide:
-
-1. A clearly defined scientific use case.
-2. Registry metadata for the integration.
-3. A documented MCP tool contract.
-4. A controlled adapter or execution implementation.
-5. Input and output validation.
-6. Appropriate failure handling.
-7. Relevant protocol and integration tests.
-8. Packaging and installed-consumer validation where applicable.
-9. Documentation for dependencies, configuration, and runtime requirements.
-
-Before an integration is described as validated, its implementation and validation evidence should support the stated capability.
-
-## 🗺️ Roadmap
-
-### Platform
-
-- Formal registry schema and versioning
-- Expanded capability discovery
-- Broader MCP protocol regression coverage
-- More package-consumer validation
-- Additional execution controls
-- Reproducible integration environments
-
-### LLM Gateway
-
-- Expanded provider abstraction
-- Provider and model discovery
-- Capability metadata
-- Streaming improvements
-- Structured outputs and JSON Schema
-- Tool calling
-- Controlled MCP discovery and execution
-- Context and session limits
-- Usage metadata
-- Provider interoperability tests
-
-### Scientific Ecosystem
-
-- PyMOL
-- CellProfiler
-- BLAST+
-- napari
-- QuPath
-- Cellpose
-- RDKit
-- GROMACS
-- HMMER
-- samtools / bcftools
-- Nextflow / Snakemake
-
-## 📚 Documentation
-
-- [BioMCP technical documentation](https://burhanabdullah.github.io/BioNuclei-OpenLab/biomcp.html)
-- [BioMCP community](https://burhanabdullah.github.io/BioNuclei-OpenLab/community.html)
-- [Model Context Protocol](https://modelcontextprotocol.io/)
-- [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)
-
-## 📄 License
-
-BioMCP is declared as MIT in `pyproject.toml`. The licence file itself has not been added yet.
-
-## 🙏 Acknowledgments
-
-BioMCP builds on the open scientific software ecosystem and the Model Context Protocol community.
-
-Special thanks to the developers and maintainers of the scientific tools, libraries, model runtimes, and open protocols that make interoperable scientific computing possible.
-
-## About
-
-BioMCP is an open-source scientific interoperability platform for connecting scientific applications, tools, model runtimes, and MCP services through a consistent protocol and execution layer.
+MIT. See [LICENSE](LICENSE). Each scientific library and program keeps its own license.

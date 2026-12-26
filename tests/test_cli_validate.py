@@ -1,5 +1,5 @@
-import biomcp.cli as cli
-from biomcp.cli import main
+import bioimagingmcp.cli as cli
+from bioimagingmcp.cli import main
 
 
 def test_validate_command_returns_failure_for_contract_mismatch(monkeypatch, capsys):
